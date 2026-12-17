@@ -850,3 +850,45 @@
         box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
     }
 }
+
+.support-privacy-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin: 10px 14px 0;
+    padding: 9px 11px;
+    border-radius: 10px;
+    background: rgba(245, 158, 11, 0.12);
+    border: 1px solid rgba(245, 158, 11, 0.3);
+    color: var(--text-body, #374151);
+    font-size: 0.72rem;
+    line-height: 1.4;
+    flex-shrink: 0;
+}
+
+.support-privacy-icon {
+    color: #f59e0b;
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.support-privacy-text {
+    flex: 1;
+}
+
+.support-privacy-close {
+    background: none;
+    border: none;
+    color: var(--text-muted, #6b7280);
+    cursor: pointer;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    opacity: 0.75;
+}
+
+.support-privacy-close:hover {
+    opacity: 1;
+}

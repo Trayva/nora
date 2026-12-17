@@ -18,6 +18,7 @@ import {
   MdOutlineReceiptLong,
   MdSupportAgent,
   MdOutlineInventory2,
+  MdOutlineChat,
 } from "react-icons/md";
 
 import { LuPlus } from "react-icons/lu";
@@ -41,6 +42,7 @@ import AdminGlobalWalletSettings from "./AdminGlobalWalletSettings";
 import AdminVatSettings from "./AdminVatSettings";
 import AdminLocationsManagement from "./AdminLocationsManagement";
 import AdminVendorStateRequests from "./AdminVendorStateRequests";
+import AdminAISupportSessions from "./AdminAISupportSessions";
 
 import {
   DashboardSkeleton,
@@ -146,6 +148,7 @@ export default function AdminDashboard() {
   const [kiosksOpen, setKiosksOpen] = useState(false);
   const [invoiceGeneratorOpen, setInvoiceGeneratorOpen] = useState(false);
   const [stateRequestsOpen, setStateRequestsOpen] = useState(false);
+  const [aiSupportOpen, setAiSupportOpen] = useState(false);
   const [selectedVendor, setSelectedVendor] = useState(null);
   const [selectedSupplier, setSelectedSupplier] = useState(null);
 
@@ -450,6 +453,10 @@ export default function AdminDashboard() {
       navigate("/app/admin/support");
       return;
     }
+    if (key === "aiSupport") {
+      setAiSupportOpen(true);
+      return;
+    }
 
     setDrawerPage(1);
     setDrawerSearch("");
@@ -656,6 +663,12 @@ export default function AdminDashboard() {
       label: "Support Tickets",
       icon: MdSupportAgent,
       color: "#f43f5e",
+    },
+    {
+      key: "aiSupport",
+      label: "AI Chat Support",
+      icon: MdOutlineChat,
+      color: "#06b6d4",
     },
   ];
 
@@ -1259,6 +1272,17 @@ export default function AdminDashboard() {
         width={600}
       >
         <AdminKiosks />
+      </Drawer>
+
+      {/* AI Chat Support Sessions drawer */}
+      <Drawer
+        isOpen={aiSupportOpen}
+        onClose={() => setAiSupportOpen(false)}
+        title="AI Chat Support"
+        description="All user AI support conversations"
+        width={580}
+      >
+        <AdminAISupportSessions />
       </Drawer>
 
       {/* Vendor detail drawer */}

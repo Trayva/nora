@@ -5,7 +5,9 @@ import {
   BsRobot,
   BsXCircleFill,
   BsArrowsAngleExpand,
-  BsArrowsAngleContract
+  BsArrowsAngleContract,
+  BsInfoCircleFill,
+  BsX,
 } from "react-icons/bs";
 import { LuSparkles } from "react-icons/lu";
 import api from "../api/axios";
@@ -30,6 +32,7 @@ const SmartSupport = () => {
   const [sessionId, setSessionId] = useState(null);
   const [isOnline, setIsOnline] = useState(false);
   const [isFullScreen, setIsFullScreen] = useState(false);
+  const [showPrivacyNotice, setShowPrivacyNotice] = useState(true);
   const messagesEndRef = useRef(null);
   const windowRef = useRef(null);
 
@@ -80,6 +83,7 @@ const SmartSupport = () => {
   };
 
   const handleStartSession = async () => {
+    setShowPrivacyNotice(true);
     setActiveView("chat");
     try {
       setIsOnline(true);
@@ -113,6 +117,7 @@ const SmartSupport = () => {
   };
 
   const resumeSession = async (id) => {
+    setShowPrivacyNotice(true);
     setActiveView("chat");
     setIsLoading(true);
     try {
@@ -361,6 +366,23 @@ const SmartSupport = () => {
 
         {activeView === 'chat' && (
           <>
+            {showPrivacyNotice && (
+              <div className="support-privacy-notice" role="note">
+                <BsInfoCircleFill className="support-privacy-icon" size={14} />
+                <div className="support-privacy-text">
+                  <strong>Heads up:</strong> Chats are not end-to-end encrypted and may be reviewed to improve our service. Please don't share passwords, personal IDs, or card/bank details.
+                </div>
+                <button
+                  type="button"
+                  className="support-privacy-close"
+                  onClick={() => setShowPrivacyNotice(false)}
+                  aria-label="Dismiss notice"
+                  title="Dismiss"
+                >
+                  <BsX size={16} />
+                </button>
+              </div>
+            )}
             <div className="support-messages">
               {messages.map((msg, i) => (
                 <div key={i} className={`message ${msg.role === 'user' ? 'user' : 'ai'}`}>
