@@ -13,6 +13,7 @@ import {
   MdExpandMore,
   MdExpandLess,
   MdUpload,
+  MdDeleteOutline,
 } from "react-icons/md";
 import { LuPlus } from "react-icons/lu";
 import Drawer from "../../components/Drawer";
@@ -425,6 +426,8 @@ export default function AdminUserDetail({ user: initialUser, onClose }) {
   // Wallet actions
   const [walletAction, setWalletAction] = useState(null); // "credit" | "debit"
   const [confirmMarkPaid, setConfirmMarkPaid] = useState(null); // invoice id
+  const [confirmDeleteUser, setConfirmDeleteUser] = useState(false);
+  const [deletingUser, setDeletingUser] = useState(false);
   const [walletAmount, setWalletAmount] = useState("");
   const [walletNote, setWalletNote] = useState("");
   const [doingWallet, setDoingWallet] = useState(false);
@@ -842,6 +845,20 @@ export default function AdminUserDetail({ user: initialUser, onClose }) {
       toast.success("Account unlocked");
     } catch (err) {
       toast.error(err.response?.data?.message || "Failed");
+    }
+  };
+
+  const handleDeleteUser = async () => {
+    setDeletingUser(true);
+    try {
+      await api.delete(`/account/${user.id}`);
+      toast.success("User account and data deleted");
+      setConfirmDeleteUser(false);
+      onClose();
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Failed to delete user account");
+    } finally {
+      setDeletingUser(false);
     }
   };
 
@@ -2534,6 +2551,59 @@ export default function AdminUserDetail({ user: initialUser, onClose }) {
             ))
           )}
         </Section>
+
+        {/* Danger Zone: Delete Account */}
+        <div
+          style={{
+            marginTop: 24,
+            padding: 14,
+            borderRadius: 12,
+            background: "rgba(239,68,68,0.06)",
+            border: "1px solid rgba(239,68,68,0.22)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 12,
+          }}
+        >
+          <div style={{ minWidth: 0 }}>
+            <div
+              style={{
+                fontSize: "0.82rem",
+                fontWeight: 800,
+                color: "#ef4444",
+                marginBottom: 2,
+              }}
+            >
+              Delete Account
+            </div>
+            <div style={{ fontSize: "0.72rem", color: "var(--text-muted)" }}>
+              Permanently remove this user and all associated data.
+            </div>
+          </div>
+          <button
+            className="app_btn"
+            style={{
+              height: 34,
+              padding: "0 12px",
+              fontSize: "0.75rem",
+              fontWeight: 700,
+              background: "#ef4444",
+              color: "#fff",
+              border: "none",
+              borderRadius: 8,
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 5,
+              flexShrink: 0,
+              cursor: "pointer",
+            }}
+            onClick={() => setConfirmDeleteUser(true)}
+          >
+            <MdDeleteOutline size={15} />
+            Delete
+          </button>
+        </div>
       </Drawer>
 
       {/* ── Mark Paid Confirmation ── */}
@@ -2543,6 +2613,16 @@ export default function AdminUserDetail({ user: initialUser, onClose }) {
           inv={invoices.find((i) => i.id === confirmMarkPaid)}
           onConfirm={confirmAndMarkPaid}
           onCancel={() => setConfirmMarkPaid(null)}
+        />
+      )}
+
+      {/* ── Delete Account Confirmation ── */}
+      {confirmDeleteUser && (
+        <DeleteUserConfirm
+          user={user}
+          deleting={deletingUser}
+          onConfirm={handleDeleteUser}
+          onCancel={() => !deletingUser && setConfirmDeleteUser(false)}
         />
       )}
     </>
@@ -2627,6 +2707,96 @@ function MarkPaidConfirm({ invId, inv, onConfirm, onCancel }) {
             onClick={onConfirm}
           >
             Confirm
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function DeleteUserConfirm({ user, deleting, onConfirm, onCancel }) {
+  return (
+    <div
+      onClick={onCancel}
+      style={{
+        position: "fixed",
+        inset: 0,
+        background: "rgba(0,0,0,0.5)",
+        zIndex: 1200,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        padding: 24,
+      }}
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        style={{
+          background: "var(--bg-card)",
+          border: "1px solid var(--border)",
+          borderRadius: 16,
+          padding: 24,
+          width: "100%",
+          maxWidth: 380,
+        }}
+      >
+        <div
+          style={{
+            fontSize: "1rem",
+            fontWeight: 800,
+            color: "#ef4444",
+            marginBottom: 6,
+          }}
+        >
+          Delete User Account
+        </div>
+        <div
+          style={{
+            fontSize: "0.82rem",
+            color: "var(--text-muted)",
+            marginBottom: 16,
+            lineHeight: 1.45,
+          }}
+        >
+          Are you sure you want to permanently delete{" "}
+          <strong style={{ color: "var(--text-heading)" }}>
+            {user.fullName || user.email}
+          </strong>{" "}
+          ({user.email}) and all associated data? This action cannot be undone.
+        </div>
+        <div style={{ display: "flex", gap: 8 }}>
+          <button
+            className="app_btn app_btn_cancel"
+            style={{ flex: 1, height: 40 }}
+            onClick={onCancel}
+            disabled={deleting}
+          >
+            Cancel
+          </button>
+          <button
+            className="app_btn"
+            style={{
+              flex: 1,
+              height: 40,
+              background: "#ef4444",
+              color: "#fff",
+              border: "none",
+              borderRadius: 10,
+              fontWeight: 700,
+              display: "inline-flex",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: 6,
+              cursor: deleting ? "not-allowed" : "pointer",
+              opacity: deleting ? 0.7 : 1,
+            }}
+            onClick={onConfirm}
+            disabled={deleting}
+          >
+            {deleting && (
+              <span className="btn_loader" style={{ width: 12, height: 12 }} />
+            )}
+            Delete Account
           </button>
         </div>
       </div>
