@@ -546,14 +546,13 @@
 /* ─── MOBILE & TABLET ADAPTATION ─── */
 @media (max-width: 1024px) {
     .smart-support-container {
-        bottom: 0px;
-        right: 0px;
+        bottom: 100px;
+        right: 20px;
+        z-index: 10001;
     }
 
     .smart-support-fab {
-        position: fixed;
-        bottom: 100px;
-        right: 20px;
+        position: relative;
         z-index: 10001;
         transition: transform 0.3s, opacity 0.3s;
     }

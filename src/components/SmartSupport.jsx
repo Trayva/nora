@@ -58,6 +58,7 @@ const SmartSupport = () => {
     originY: 0,
   });
   const containerRef = useRef(null);
+  const fabRef = useRef(null);
   const messagesEndRef = useRef(null);
   const windowRef = useRef(null);
 
@@ -81,9 +82,22 @@ const SmartSupport = () => {
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
+  // Prevent mobile page scrolling while dragging the FAB
+  useEffect(() => {
+    const el = fabRef.current;
+    if (!el) return;
+    const onTouchMove = (e) => {
+      if (dragRef.current.active) {
+        e.preventDefault();
+      }
+    };
+    el.addEventListener("touchmove", onTouchMove, { passive: false });
+    return () => el.removeEventListener("touchmove", onTouchMove);
+  }, []);
+
   const handleFabPointerDown = (e) => {
     if (e.button !== undefined && e.button !== 0 && e.pointerType === "mouse") return;
-    const rect = containerRef.current?.getBoundingClientRect();
+    const rect = fabRef.current?.getBoundingClientRect() || containerRef.current?.getBoundingClientRect();
     const originX = position ? position.x : rect ? rect.left : window.innerWidth - FAB_SIZE - 24;
     const originY = position ? position.y : rect ? rect.top : window.innerHeight - FAB_SIZE - 24;
 
@@ -355,6 +369,7 @@ const SmartSupport = () => {
     >
       {/* FAB Button */}
       <button
+        ref={fabRef}
         className={`smart-support-fab ${isOpen ? 'active' : ''}`}
         onPointerDown={handleFabPointerDown}
         onPointerMove={handleFabPointerMove}

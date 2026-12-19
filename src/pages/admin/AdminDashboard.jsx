@@ -453,10 +453,6 @@ export default function AdminDashboard() {
       navigate("/app/admin/support");
       return;
     }
-    if (key === "aiSupport") {
-      setAiSupportOpen(true);
-      return;
-    }
 
     setDrawerPage(1);
     setDrawerSearch("");
@@ -663,12 +659,6 @@ export default function AdminDashboard() {
       label: "Support Tickets",
       icon: MdSupportAgent,
       color: "#f43f5e",
-    },
-    {
-      key: "aiSupport",
-      label: "AI Chat Support",
-      icon: MdOutlineChat,
-      color: "#06b6d4",
     },
   ];
 
@@ -1500,6 +1490,72 @@ export default function AdminDashboard() {
               </div>
             </div>
             <MdArrowForward size={16} style={{ color: "#f59e0b" }} />
+          </div>
+
+          {/* AI Chat Support */}
+          <div
+            className="admin_stat_card"
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              gap: 16,
+              cursor: "pointer",
+              padding: "18px 20px",
+            }}
+            onClick={() => setAiSupportOpen(true)}
+          >
+            <div
+              className="admin_stat_icon"
+              style={{
+                color: "#06b6d4",
+                width: 44,
+                height: 44,
+                borderRadius: 12,
+                flexShrink: 0,
+                background: "rgba(6,182,212,0.1)",
+                border: "1px solid rgba(6,182,212,0.2)",
+              }}
+            >
+              <MdOutlineChat size={22} />
+            </div>
+            <div style={{ flex: 1 }}>
+              <div
+                style={{
+                  fontSize: "0.9rem",
+                  fontWeight: 800,
+                  color: "var(--text-heading)",
+                  marginBottom: 3,
+                }}
+              >
+                AI Chat Support
+              </div>
+              <div style={{ fontSize: "0.78rem", color: "var(--text-muted)" }}>
+                Browse and review all user AI support chat sessions
+              </div>
+            </div>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 6,
+                flexShrink: 0,
+              }}
+            >
+              <span
+                style={{
+                  fontSize: "0.72rem",
+                  fontWeight: 700,
+                  padding: "3px 10px",
+                  borderRadius: 999,
+                  background: "rgba(6,182,212,0.08)",
+                  color: "#06b6d4",
+                  border: "1px solid rgba(6,182,212,0.2)",
+                }}
+              >
+                Open
+              </span>
+              <MdArrowForward size={16} style={{ color: "#06b6d4" }} />
+            </div>
           </div>
         </div>
       </div>
