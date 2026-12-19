@@ -14,13 +14,22 @@
     background: var(--accent);
     color: white;
     border: none;
-    cursor: pointer;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
     display: flex;
     align-items: center;
     justify-content: center;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
     transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     position: relative;
+}
+
+.smart-support-container.dragging .smart-support-fab {
+    cursor: grabbing;
+    transition: none;
+    transform: scale(1.06);
 }
 
 .smart-support-fab:hover {
@@ -36,6 +45,7 @@
 .fab-icon {
     font-size: 24px;
     transition: transform 0.3s ease;
+    pointer-events: none;
 }
 
 /* ─── CHAT WINDOW ─── */
@@ -45,6 +55,7 @@
     right: 0;
     width: 420px;
     height: 600px;
+    max-width: calc(100vw - 24px);
     max-height: calc(100dvh - 120px);
     background: var(--modal-bg);
     backdrop-filter: blur(20px) saturate(180%);
@@ -59,6 +70,42 @@
     pointer-events: none;
     transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
     transform-origin: bottom right;
+}
+
+.smart-support-window.open-up {
+    bottom: 72px;
+    top: auto;
+}
+
+.smart-support-window.open-down {
+    top: 72px;
+    bottom: auto;
+}
+
+.smart-support-window.open-left {
+    right: 0;
+    left: auto;
+}
+
+.smart-support-window.open-right {
+    left: 0;
+    right: auto;
+}
+
+.smart-support-window.open-up.open-left {
+    transform-origin: bottom right;
+}
+
+.smart-support-window.open-up.open-right {
+    transform-origin: bottom left;
+}
+
+.smart-support-window.open-down.open-left {
+    transform-origin: top right;
+}
+
+.smart-support-window.open-down.open-right {
+    transform-origin: top left;
 }
 
 .smart-support-window.visible {

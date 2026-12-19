@@ -33,8 +33,123 @@ const SmartSupport = () => {
   const [isOnline, setIsOnline] = useState(false);
   const [isFullScreen, setIsFullScreen] = useState(false);
   const [showPrivacyNotice, setShowPrivacyNotice] = useState(true);
+  const [position, setPosition] = useState(() => {
+    try {
+      const saved = localStorage.getItem("smartSupportPosition");
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (typeof parsed?.x === "number" && typeof parsed?.y === "number") {
+          return parsed;
+        }
+      }
+    } catch {
+      // Ignore storage errors
+    }
+    return null;
+  });
+  const [isDragging, setIsDragging] = useState(false);
+  const dragRef = useRef({
+    active: false,
+    moved: false,
+    pointerId: null,
+    startX: 0,
+    startY: 0,
+    originX: 0,
+    originY: 0,
+  });
+  const containerRef = useRef(null);
   const messagesEndRef = useRef(null);
   const windowRef = useRef(null);
+
+  const FAB_SIZE = 56;
+  const EDGE_MARGIN = 12;
+
+  const clampPosition = (x, y) => {
+    const maxX = Math.max(EDGE_MARGIN, window.innerWidth - FAB_SIZE - EDGE_MARGIN);
+    const maxY = Math.max(EDGE_MARGIN, window.innerHeight - FAB_SIZE - EDGE_MARGIN);
+    return {
+      x: Math.min(Math.max(EDGE_MARGIN, x), maxX),
+      y: Math.min(Math.max(EDGE_MARGIN, y), maxY),
+    };
+  };
+
+  useEffect(() => {
+    const handleResize = () => {
+      setPosition((prev) => (prev ? clampPosition(prev.x, prev.y) : prev));
+    };
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
+  const handleFabPointerDown = (e) => {
+    if (e.button !== undefined && e.button !== 0 && e.pointerType === "mouse") return;
+    const rect = containerRef.current?.getBoundingClientRect();
+    const originX = position ? position.x : rect ? rect.left : window.innerWidth - FAB_SIZE - 24;
+    const originY = position ? position.y : rect ? rect.top : window.innerHeight - FAB_SIZE - 24;
+
+    dragRef.current = {
+      active: true,
+      moved: false,
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      originX,
+      originY,
+    };
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+  };
+
+  const handleFabPointerMove = (e) => {
+    if (!dragRef.current.active || dragRef.current.pointerId !== e.pointerId) return;
+    const dx = e.clientX - dragRef.current.startX;
+    const dy = e.clientY - dragRef.current.startY;
+    if (!dragRef.current.moved && Math.hypot(dx, dy) > 6) {
+      dragRef.current.moved = true;
+      setIsDragging(true);
+    }
+    if (dragRef.current.moved) {
+      setPosition(clampPosition(dragRef.current.originX + dx, dragRef.current.originY + dy));
+    }
+  };
+
+  const handleFabPointerUp = (e) => {
+    if (!dragRef.current.active || dragRef.current.pointerId !== e.pointerId) return;
+    const didMove = dragRef.current.moved;
+    dragRef.current.active = false;
+    setIsDragging(false);
+    e.currentTarget.releasePointerCapture?.(e.pointerId);
+
+    if (didMove) {
+      setPosition((prev) => {
+        if (prev) {
+          try {
+            localStorage.setItem("smartSupportPosition", JSON.stringify(prev));
+          } catch {
+            // Ignore storage errors
+          }
+        }
+        return prev;
+      });
+    } else {
+      setIsOpen((prev) => !prev);
+    }
+  };
+
+  const handleFabPointerCancel = (e) => {
+    if (!dragRef.current.active || dragRef.current.pointerId !== e.pointerId) return;
+    dragRef.current.active = false;
+    dragRef.current.moved = false;
+    setIsDragging(false);
+  };
+
+  const openLeft = position ? position.x > window.innerWidth / 2 : true;
+  const openUp = position ? position.y > window.innerHeight / 2 : true;
+
+  const containerStyle = position
+    ? { left: `${position.x}px`, top: `${position.y}px`, right: "auto", bottom: "auto" }
+    : undefined;
+
+  const windowPositionClass = `${openUp ? "open-up" : "open-down"} ${openLeft ? "open-left" : "open-right"}`;
 
   // Auto-scroll to bottom
   const scrollToBottom = () => {
@@ -233,21 +348,29 @@ const SmartSupport = () => {
   };
 
   return (
-    <div className={`smart-support-container ${isOpen ? 'open' : ''}`}>
+    <div
+      ref={containerRef}
+      className={`smart-support-container ${isOpen ? 'open' : ''} ${isDragging ? 'dragging' : ''}`}
+      style={containerStyle}
+    >
       {/* FAB Button */}
       <button
         className={`smart-support-fab ${isOpen ? 'active' : ''}`}
-        onClick={() => setIsOpen(!isOpen)}
+        onPointerDown={handleFabPointerDown}
+        onPointerMove={handleFabPointerMove}
+        onPointerUp={handleFabPointerUp}
+        onPointerCancel={handleFabPointerCancel}
         aria-label="Toggle AI Support"
+        title="Drag to move • Click to toggle AI Support"
       >
-        {isOpen ? <BsXCircleFill className="fab-icon" /> : <img style={{ width: 35, height: 35, marginBottom: 2 }} src={nora_white} alt="NORA" className="fab-icon" />}
+        {isOpen ? <BsXCircleFill className="fab-icon" /> : <img style={{ width: 35, height: 35, marginBottom: 2, pointerEvents: 'none' }} draggable={false} src={nora_white} alt="NORA" className="fab-icon" />}
         {!isOpen && <div className="fab-glow" />}
       </button>
 
       {/* Chat Window */}
       <div
         ref={windowRef}
-        className={`smart-support-window ${isOpen ? 'visible' : ''} ${isFullScreen ? 'full-screen' : ''}`}
+        className={`smart-support-window ${windowPositionClass} ${isOpen ? 'visible' : ''} ${isFullScreen ? 'full-screen' : ''}`}
       >
         <div className="support-header">
           <div className="support-brand">
