@@ -202,6 +202,28 @@ const SmartSupport = () => {
     }
   }, [isOpen]);
 
+  // Close chat window when clicking outside or pressing Escape
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleOutsideClick = (e) => {
+      if (isDragging || dragRef.current.active) return;
+      if (containerRef.current && !containerRef.current.contains(e.target)) {
+        setIsOpen(false);
+      }
+    };
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape" && !document.fullscreenElement) {
+        setIsOpen(false);
+      }
+    };
+    document.addEventListener("pointerdown", handleOutsideClick);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", handleOutsideClick);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isOpen, isDragging]);
+
   const loadSessions = async () => {
     try {
       const res = await api.get("/ai-support/my-sessions");
