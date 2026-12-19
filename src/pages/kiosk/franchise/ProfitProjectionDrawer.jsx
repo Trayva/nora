@@ -489,7 +489,7 @@ export default function ProfitProjectionDrawer({
                       )}
                     </div>
                     <div style={{ fontSize: "0.7rem", color: "var(--text-muted)", display: "flex", flexWrap: "wrap", gap: 6, marginTop: 2 }}>
-                      <span>Cost: <strong style={{ color: "var(--text-heading)" }}>{!r.missing && !isCurrencyLoading ? fmt(r.finalCost, currency) : "-"}</strong></span>
+                      <span>Total Cost: <strong style={{ color: "var(--text-heading)" }}>{!r.missing && !isCurrencyLoading ? fmt(r.finalCost, currency) : "-"}</strong></span>
                       {/* {isChecked && !r.missing && (
                         <>
                           <span>•</span>
