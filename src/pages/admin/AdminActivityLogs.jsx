@@ -14,6 +14,9 @@ import {
   MdHttp,
   MdPerson,
   MdDataObject,
+  MdExpandMore,
+  MdExpandLess,
+  MdLayers,
 } from "react-icons/md";
 import api from "../../api/axios";
 import Drawer from "../../components/Drawer";
@@ -243,6 +246,188 @@ function StatMini({ label, value, color, icon: Icon }) {
   );
 }
 
+const GROUP_WINDOW_MS = 2500;
+
+function getActorKey(log) {
+  if (log.userId) return `user:${log.userId}`;
+  if (log.userEmail) return `email:${log.userEmail.toLowerCase()}`;
+  if (log.ip) return `guest:${log.ip}`;
+  return "guest:unknown";
+}
+
+function groupSequentialLogs(logs, windowMs = GROUP_WINDOW_MS) {
+  if (!logs || logs.length === 0) return [];
+  const groups = [];
+
+  for (const log of logs) {
+    const actorKey = getActorKey(log);
+    const ts = new Date(log.createdAt).getTime();
+    const current = groups[groups.length - 1];
+
+    if (
+      current &&
+      current.actorKey === actorKey &&
+      Math.abs(current.oldestTs - ts) <= windowMs
+    ) {
+      current.items.push(log);
+      if (ts < current.oldestTs) current.oldestTs = ts;
+      if (ts > current.newestTs) current.newestTs = ts;
+      current.totalDurationMs += Number(log.durationMs || 0);
+      if (log.statusCode >= 400) current.errorCount += 1;
+    } else {
+      groups.push({
+        key: `${actorKey}-${log.id}`,
+        actorKey,
+        actor: log,
+        items: [log],
+        oldestTs: ts,
+        newestTs: ts,
+        totalDurationMs: Number(log.durationMs || 0),
+        errorCount: log.statusCode >= 400 ? 1 : 0,
+      });
+    }
+  }
+
+  return groups;
+}
+
+function LogRow({ log, onClick, compact = false, stepIndex = null, deltaMs = null }) {
+  return (
+    <div
+      className="admin_drawer_row"
+      style={{
+        cursor: "pointer",
+        flexDirection: "column",
+        alignItems: "stretch",
+        gap: compact ? 4 : 6,
+        padding: compact ? "8px 10px" : "10px 12px",
+        background: compact ? "var(--bg-card)" : undefined,
+      }}
+      onClick={onClick}
+    >
+      <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
+        {stepIndex !== null && (
+          <span
+            style={{
+              fontSize: "0.62rem",
+              fontWeight: 800,
+              color: "var(--accent)",
+              background: "var(--bg-active)",
+              borderRadius: 999,
+              width: 18,
+              height: 18,
+              display: "inline-flex",
+              alignItems: "center",
+              justifyContent: "center",
+              flexShrink: 0,
+            }}
+          >
+            {stepIndex}
+          </span>
+        )}
+        <MethodBadge method={log.method} />
+        <StatusBadge code={log.statusCode} />
+        <span
+          style={{
+            fontSize: compact ? "0.74rem" : "0.78rem",
+            fontWeight: 700,
+            color: "var(--text-heading)",
+            fontFamily: "monospace",
+            whiteSpace: "nowrap",
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+            flex: 1,
+            minWidth: 0,
+          }}
+        >
+          {log.path}
+        </span>
+        {deltaMs !== null && deltaMs > 0 && (
+          <span
+            style={{
+              fontSize: "0.62rem",
+              color: "var(--accent)",
+              fontFamily: "monospace",
+              flexShrink: 0,
+              opacity: 0.9,
+            }}
+            title="Time since previous request in sequence"
+          >
+            +{deltaMs}ms
+          </span>
+        )}
+        <span
+          style={{
+            fontSize: "0.68rem",
+            color: "var(--text-muted)",
+            fontFamily: "monospace",
+            flexShrink: 0,
+          }}
+        >
+          {log.durationMs}ms
+        </span>
+      </div>
+
+      {!compact && (
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 8,
+            flexWrap: "wrap",
+            fontSize: "0.7rem",
+            color: "var(--text-muted)",
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
+            <span
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 3,
+                fontWeight: 700,
+                color: log.isAuthenticated ? "#10b981" : "#8b5cf6",
+              }}
+            >
+              {log.isAuthenticated ? <MdLock size={11} /> : <MdPublic size={11} />}
+              {log.isAuthenticated
+                ? log.userName || log.userEmail || log.userId?.slice(0, 8)
+                : "Guest"}
+            </span>
+            {log.userEmail && log.userName && (
+              <span style={{ opacity: 0.85 }}>{log.userEmail}</span>
+            )}
+            {log.ip && (
+              <span style={{ fontFamily: "monospace", opacity: 0.85 }}>
+                IP: {log.ip}
+              </span>
+            )}
+          </div>
+          <span style={{ fontSize: "0.68rem", flexShrink: 0 }}>
+            {fmtDt(log.createdAt)}
+          </span>
+        </div>
+      )}
+
+      {log.errorMessage && (
+        <div
+          style={{
+            fontSize: "0.7rem",
+            color: "#ef4444",
+            background: "rgba(239,68,68,0.08)",
+            border: "1px solid rgba(239,68,68,0.2)",
+            borderRadius: 6,
+            padding: "3px 8px",
+          }}
+        >
+          {log.errorMessage}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function AdminActivityLogs() {
   const [logs, setLogs] = useState([]);
   const [stats, setStats] = useState(null);
@@ -251,6 +436,8 @@ export default function AdminActivityLogs() {
   const [methodFilter, setMethodFilter] = useState("ALL");
   const [authFilter, setAuthFilter] = useState("ALL"); // ALL | true | false
   const [statusFilter, setStatusFilter] = useState(""); // "" | 2xx | 3xx | 4xx | 5xx
+  const [viewMode, setViewMode] = useState("grouped"); // "grouped" | "flat"
+  const [expandedGroups, setExpandedGroups] = useState(() => new Set());
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
@@ -358,6 +545,17 @@ export default function AdminActivityLogs() {
     navigator.clipboard?.writeText(text);
     toast.success(`Copied ${label}`);
   };
+
+  const toggleGroup = (key) => {
+    setExpandedGroups((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  };
+
+  const groupedLogs = viewMode === "grouped" ? groupSequentialLogs(logs) : [];
 
   return (
     <>
@@ -572,6 +770,29 @@ export default function AdminActivityLogs() {
                 </button>
               );
             })}
+
+            <span style={{ width: 1, height: 16, background: "var(--border)", margin: "0 2px" }} />
+
+            <button
+              onClick={() => setViewMode((v) => (v === "grouped" ? "flat" : "grouped"))}
+              style={{
+                padding: "3px 10px",
+                borderRadius: 999,
+                fontSize: "0.68rem",
+                fontWeight: 700,
+                cursor: "pointer",
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 4,
+                border: `1px solid ${viewMode === "grouped" ? "var(--accent)" : "var(--border)"}`,
+                background: viewMode === "grouped" ? "var(--bg-active)" : "var(--bg-hover)",
+                color: viewMode === "grouped" ? "var(--accent)" : "var(--text-muted)",
+              }}
+              title="Group consecutive requests by the same user within 2.5 seconds"
+            >
+              <MdLayers size={12} />
+              {viewMode === "grouped" ? "Grouped (2.5s)" : "Flat View"}
+            </button>
           </div>
         </div>
 
@@ -582,107 +803,213 @@ export default function AdminActivityLogs() {
               No activity logs found for the selected filters.
             </p>
           </div>
-        ) : (
+        ) : viewMode === "flat" ? (
           <div className="admin_drawer_list">
             {logs.map((log) => (
-              <div
+              <LogRow
                 key={log.id}
-                className="admin_drawer_row"
-                style={{
-                  cursor: "pointer",
-                  flexDirection: "column",
-                  alignItems: "stretch",
-                  gap: 6,
-                  padding: "10px 12px",
-                }}
+                log={log}
                 onClick={() => openLogDetail(log.id)}
-              >
-                <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
-                  <MethodBadge method={log.method} />
-                  <StatusBadge code={log.statusCode} />
-                  <span
-                    style={{
-                      fontSize: "0.78rem",
-                      fontWeight: 700,
-                      color: "var(--text-heading)",
-                      fontFamily: "monospace",
-                      whiteSpace: "nowrap",
-                      overflow: "hidden",
-                      textOverflow: "ellipsis",
-                      flex: 1,
-                      minWidth: 0,
-                    }}
-                  >
-                    {log.path}
-                  </span>
-                  <span
-                    style={{
-                      fontSize: "0.68rem",
-                      color: "var(--text-muted)",
-                      fontFamily: "monospace",
-                      flexShrink: 0,
-                    }}
-                  >
-                    {log.durationMs}ms
-                  </span>
-                </div>
+              />
+            ))}
+          </div>
+        ) : (
+          <div className="admin_drawer_list">
+            {groupedLogs.map((group) => {
+              if (group.items.length === 1) {
+                const only = group.items[0];
+                return (
+                  <LogRow
+                    key={only.id}
+                    log={only}
+                    onClick={() => openLogDetail(only.id)}
+                  />
+                );
+              }
 
+              const isExpanded = expandedGroups.has(group.key);
+              const actor = group.actor;
+              const spanMs = Math.max(0, group.newestTs - group.oldestTs);
+              const spanLabel =
+                spanMs >= 1000 ? `${(spanMs / 1000).toFixed(1)}s` : `${spanMs}ms`;
+              // Inside expanded sequence, show chronological order (oldest -> newest)
+              const sequence = [...group.items].sort(
+                (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
+              );
+
+              return (
                 <div
+                  key={group.key}
                   style={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    gap: 8,
-                    flexWrap: "wrap",
-                    fontSize: "0.7rem",
-                    color: "var(--text-muted)",
+                    borderRadius: 12,
+                    border: "1px solid rgba(203,108,220,0.28)",
+                    background: "var(--bg-hover)",
+                    overflow: "hidden",
                   }}
                 >
-                  <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
-                    <span
-                      style={{
-                        display: "inline-flex",
-                        alignItems: "center",
-                        gap: 3,
-                        fontWeight: 700,
-                        color: log.isAuthenticated ? "#10b981" : "#8b5cf6",
-                      }}
-                    >
-                      {log.isAuthenticated ? <MdLock size={11} /> : <MdPublic size={11} />}
-                      {log.isAuthenticated
-                        ? log.userName || log.userEmail || log.userId?.slice(0, 8)
-                        : "Guest"}
-                    </span>
-                    {log.userEmail && log.userName && (
-                      <span style={{ opacity: 0.85 }}>{log.userEmail}</span>
-                    )}
-                    {log.ip && (
-                      <span style={{ fontFamily: "monospace", opacity: 0.85 }}>
-                        IP: {log.ip}
-                      </span>
-                    )}
-                  </div>
-                  <span style={{ fontSize: "0.68rem", flexShrink: 0 }}>
-                    {fmtDt(log.createdAt)}
-                  </span>
-                </div>
-
-                {log.errorMessage && (
                   <div
+                    onClick={() => toggleGroup(group.key)}
                     style={{
-                      fontSize: "0.7rem",
-                      color: "#ef4444",
-                      background: "rgba(239,68,68,0.08)",
-                      border: "1px solid rgba(239,68,68,0.2)",
-                      borderRadius: 6,
-                      padding: "3px 8px",
+                      cursor: "pointer",
+                      padding: "10px 12px",
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: 5,
+                      background: isExpanded ? "var(--bg-active)" : "transparent",
                     }}
                   >
-                    {log.errorMessage}
+                    <div
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 8,
+                        flexWrap: "wrap",
+                      }}
+                    >
+                      <span
+                        style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: 4,
+                          fontSize: "0.66rem",
+                          fontWeight: 800,
+                          padding: "2px 8px",
+                          borderRadius: 999,
+                          background: "var(--accent)",
+                          color: "#fff",
+                          flexShrink: 0,
+                        }}
+                      >
+                        <MdLayers size={11} />
+                        {group.items.length} requests
+                      </span>
+
+                      <span
+                        style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: 3,
+                          fontSize: "0.76rem",
+                          fontWeight: 800,
+                          color: actor.isAuthenticated ? "#10b981" : "#8b5cf6",
+                        }}
+                      >
+                        {actor.isAuthenticated ? (
+                          <MdLock size={12} />
+                        ) : (
+                          <MdPublic size={12} />
+                        )}
+                        {actor.isAuthenticated
+                          ? actor.userName || actor.userEmail || actor.userId?.slice(0, 8)
+                          : "Guest"}
+                      </span>
+
+                      {actor.userEmail && actor.userName && (
+                        <span style={{ fontSize: "0.7rem", color: "var(--text-muted)" }}>
+                          {actor.userEmail}
+                        </span>
+                      )}
+
+                      {group.errorCount > 0 && (
+                        <span
+                          style={{
+                            fontSize: "0.62rem",
+                            fontWeight: 800,
+                            padding: "1px 7px",
+                            borderRadius: 999,
+                            background: "rgba(239,68,68,0.12)",
+                            color: "#ef4444",
+                            border: "1px solid rgba(239,68,68,0.28)",
+                          }}
+                        >
+                          {group.errorCount} error{group.errorCount === 1 ? "" : "s"}
+                        </span>
+                      )}
+
+                      <span
+                        style={{
+                          marginLeft: "auto",
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: 4,
+                          fontSize: "0.68rem",
+                          fontFamily: "monospace",
+                          color: "var(--text-muted)",
+                        }}
+                      >
+                        {spanLabel} span · {group.totalDurationMs}ms
+                        {isExpanded ? (
+                          <MdExpandLess size={16} />
+                        ) : (
+                          <MdExpandMore size={16} />
+                        )}
+                      </span>
+                    </div>
+
+                    <div
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        gap: 8,
+                        flexWrap: "wrap",
+                        fontSize: "0.68rem",
+                        color: "var(--text-muted)",
+                      }}
+                    >
+                      <span
+                        style={{
+                          fontFamily: "monospace",
+                          whiteSpace: "nowrap",
+                          overflow: "hidden",
+                          textOverflow: "ellipsis",
+                          maxWidth: "65%",
+                        }}
+                      >
+                        {sequence.map((i) => `${i.method} ${i.path}`).join("  →  ")}
+                      </span>
+                      <span>
+                        {actor.ip ? `IP: ${actor.ip} · ` : ""}
+                        {fmtDt(group.newestTs)}
+                      </span>
+                    </div>
                   </div>
-                )}
-              </div>
-            ))}
+
+                  {isExpanded && (
+                    <div
+                      style={{
+                        padding: "8px 10px 10px",
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: 6,
+                        borderTop: "1px solid var(--border)",
+                      }}
+                    >
+                      {sequence.map((item, idx) => {
+                        const prevTs =
+                          idx > 0
+                            ? new Date(sequence[idx - 1].createdAt).getTime()
+                            : null;
+                        const deltaMs =
+                          prevTs !== null
+                            ? new Date(item.createdAt).getTime() - prevTs
+                            : null;
+                        return (
+                          <LogRow
+                            key={item.id}
+                            log={item}
+                            compact
+                            stepIndex={idx + 1}
+                            deltaMs={deltaMs}
+                            onClick={() => openLogDetail(item.id)}
+                          />
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
         )}
 
