@@ -167,7 +167,17 @@ function Footer() {
 
         {/* Copyright bar */}
         <div className="footer-bottom">
-          <span>© {new Date().getFullYear()} nora.</span>
+          <span>
+            © {new Date().getFullYear()} nora. · Powered by{" "}
+            <a
+              href="https://dalsmanone.org/"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ textDecoration: "underline", fontWeight: 600 }}
+            >
+              Dalsmanone
+            </a>
+          </span>
           <div className="footer-legal">
             <a href="/legal/privacy-policy">Privacy Policy</a>
             <a href="/legal/terms">Terms of Service</a>

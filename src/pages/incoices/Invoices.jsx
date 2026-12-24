@@ -105,6 +105,24 @@ function generateReceiptHTML(invoice) {
   const ctx = invoiceContext(invoice);
   const na = (v) => (v != null && v !== "" ? v : "—");
   const cur = (invoice.currency || "NGN").toUpperCase();
+  const userCountry = (user?.country || "").toString().trim().toLowerCase();
+  const isNigerian =
+    cur === "NGN" || userCountry === "nigeria" || userCountry === "ng";
+  const issuer = isNigerian
+    ? {
+        wordmark: "NORA AI",
+        name: "NORA AI Ltd",
+        address: "50 Ebitu Ukiwe Street, Jabi, Abuja",
+        email: "contact@trynora.net",
+        socials: "@trynora · in/trynora · x.com/trynora",
+      }
+    : {
+        wordmark: "Dalsmanone Portal LLC",
+        name: "Dalsmanone Portal LLC",
+        address: "Office 1703 – Fahidi Heights, Alhamriya, Dubai, United Arab Emirates.",
+        email: "support@trynora.net",
+        socials: "dalsmanone.org",
+      };
   const isPaid = invoice.status === "PAID";
   const statusLabel = isPaid ? "✓  PAID" : invoice.status;
 
@@ -133,7 +151,7 @@ function generateReceiptHTML(invoice) {
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
-<title>Receipt · NORA AI · ${invoice.id.slice(0, 8).toUpperCase()}</title>
+<title>Receipt · ${issuer.wordmark} · ${invoice.id.slice(0, 8).toUpperCase()}</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
 <style>
   /* ── Reset ── */
@@ -402,14 +420,18 @@ function generateReceiptHTML(invoice) {
   <!-- Header -->
   <div class="header">
     <div class="logo-block">
-      <div class="logo-wordmark">NORA AI<span class="dot"></span></div>
+      <div class="logo-wordmark">${issuer.wordmark}<span class="dot"></span></div>
       <div class="logo-tagline">Sustainable Urban Mobility</div>
-      <div class="logo-address">50 Ebitu Ukiwe Street, Jabi, Abuja</div>
+      <div class="logo-address">${issuer.address}</div>
       <div class="logo-socials">
-        <span>@trynora</span><span class="sep">·</span>
+        ${
+          isNigerian
+            ? `<span>@trynora</span><span class="sep">·</span>
         <span>in/trynora</span><span class="sep">·</span>
-        <span>x.com/trynora</span><span class="sep">·</span>
-        <span>contact@trynora.net</span>
+        <span>x.com/trynora</span><span class="sep">·</span>`
+            : `<span>dalsmanone.org</span><span class="sep">·</span>`
+        }
+        <span>${issuer.email}</span>
       </div>
     </div>
     <div class="receipt-meta">
@@ -432,10 +454,10 @@ function generateReceiptHTML(invoice) {
     </div>
     <div class="party-card pc-company">
       <div class="party-eyebrow">Issuing Company</div>
-      <div class="party-field"><div class="party-key">Company</div><div class="party-val bold">NORA AI Ltd</div></div>
-      <div class="party-field"><div class="party-key">Address</div><div class="party-val small">50 Ebitu Ukiwe St, Jabi, Abuja</div></div>
-      <div class="party-field"><div class="party-key">Email</div><div class="party-val">contact@trynora.net</div></div>
-      <div class="party-field"><div class="party-key">Socials</div><div class="party-val small">@trynora · in/trynora · x.com/trynora</div></div>
+      <div class="party-field"><div class="party-key">Company</div><div class="party-val bold">${issuer.name}</div></div>
+      <div class="party-field"><div class="party-key">Address</div><div class="party-val small">${issuer.address}</div></div>
+      <div class="party-field"><div class="party-key">Email</div><div class="party-val">${issuer.email}</div></div>
+      <div class="party-field"><div class="party-key">Socials</div><div class="party-val small">${issuer.socials}</div></div>
     </div>
     <div class="party-card pc-kiosk">
       <div class="party-eyebrow">Kiosk Reference</div>
@@ -482,8 +504,8 @@ function generateReceiptHTML(invoice) {
   <!-- Footer -->
   <div class="footer">
     <div class="footer-left">
-      <strong>NORA AI Ltd</strong> · 50 Ebitu Ukiwe Street, Jabi, Abuja<br/>
-      Sustainable Urban Mobility · contact@trynora.net<br/>
+      <strong>${issuer.name}</strong> · ${issuer.address}<br/>
+      Sustainable Urban Mobility · ${issuer.email}<br/>
       This is an official receipt — please retain for your records.
     </div>
     <div class="footer-right">

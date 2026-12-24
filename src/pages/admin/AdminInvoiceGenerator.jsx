@@ -3,12 +3,21 @@ import { toast } from "react-toastify";
 import { LuPlus, LuTrash2, LuPrinter } from "react-icons/lu";
 import Drawer from "../../components/Drawer";
 
-const DEFAULT_COMPANY = {
+const NORA_COMPANY = {
   name: "NORA AI Ltd",
   address: "50 Ebitu Ukiwe Street, Jabi, Abuja",
   email: "contact@trynora.net",
   socials: "@trynora · in/trynora · x.com/trynora",
 };
+
+const DALSMANONE_COMPANY = {
+  name: "Dalsmanone Portal LLC",
+  address: "Office 1703 – Fahidi Heights, Alhamriya, Dubai, United Arab Emirates.",
+  email: "support@trynora.net",
+  socials: "dalsmanone.org",
+};
+
+const DEFAULT_COMPANY = NORA_COMPANY;
 
 const EMPTY_ITEM = {
   title: "",
@@ -473,7 +482,23 @@ export default function AdminInvoiceGenerator({ isOpen, onClose }) {
   const [form, setForm] = useState(getInitialForm());
 
   const handleField = (key, val) => {
-    setForm((p) => ({ ...p, [key]: val }));
+    setForm((p) => {
+      if (key === "currency") {
+        const company =
+          String(val || "").toUpperCase() === "NGN"
+            ? NORA_COMPANY
+            : DALSMANONE_COMPANY;
+        return {
+          ...p,
+          currency: val,
+          companyName: company.name,
+          companyAddress: company.address,
+          companyEmail: company.email,
+          companySocials: company.socials,
+        };
+      }
+      return { ...p, [key]: val };
+    });
   };
 
   const handleItem = (index, key, val) => {
