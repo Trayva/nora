@@ -246,8 +246,6 @@ function StatMini({ label, value, color, icon: Icon }) {
   );
 }
 
-const GROUP_WINDOW_MS = 2500;
-
 function getActorKey(log) {
   if (log.userId) return `user:${log.userId}`;
   if (log.userEmail) return `email:${log.userEmail.toLowerCase()}`;
@@ -255,7 +253,7 @@ function getActorKey(log) {
   return "guest:unknown";
 }
 
-function groupSequentialLogs(logs, windowMs = GROUP_WINDOW_MS) {
+function groupSequentialLogs(logs) {
   if (!logs || logs.length === 0) return [];
   const groups = [];
 
@@ -264,11 +262,7 @@ function groupSequentialLogs(logs, windowMs = GROUP_WINDOW_MS) {
     const ts = new Date(log.createdAt).getTime();
     const current = groups[groups.length - 1];
 
-    if (
-      current &&
-      current.actorKey === actorKey &&
-      Math.abs(current.oldestTs - ts) <= windowMs
-    ) {
+    if (current && current.actorKey === actorKey) {
       current.items.push(log);
       if (ts < current.oldestTs) current.oldestTs = ts;
       if (ts > current.newestTs) current.newestTs = ts;
@@ -788,10 +782,10 @@ export default function AdminActivityLogs() {
                 background: viewMode === "grouped" ? "var(--bg-active)" : "var(--bg-hover)",
                 color: viewMode === "grouped" ? "var(--accent)" : "var(--text-muted)",
               }}
-              title="Group consecutive requests by the same user within 2.5 seconds"
+              title="Group consecutive requests by the same user"
             >
               <MdLayers size={12} />
-              {viewMode === "grouped" ? "Grouped (2.5s)" : "Flat View"}
+              {viewMode === "grouped" ? "Grouped" : "Flat View"}
             </button>
           </div>
         </div>
