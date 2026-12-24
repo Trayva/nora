@@ -481,6 +481,20 @@ const getInitialForm = () => ({
 export default function AdminInvoiceGenerator({ isOpen, onClose }) {
   const [form, setForm] = useState(getInitialForm());
 
+  const handleSelectCompany = (presetKey) => {
+    const company = presetKey === "dalsmanone" ? DALSMANONE_COMPANY : NORA_COMPANY;
+    setForm((p) => ({
+      ...p,
+      companyName: company.name,
+      companyAddress: company.address,
+      companyEmail: company.email,
+      companySocials: company.socials,
+    }));
+  };
+
+  const selectedCompanyKey =
+    form.companyName === DALSMANONE_COMPANY.name ? "dalsmanone" : "nora";
+
   const handleField = (key, val) => {
     setForm((p) => {
       if (key === "currency") {
@@ -699,6 +713,35 @@ export default function AdminInvoiceGenerator({ isOpen, onClose }) {
           <h3 style={{ fontSize: "0.78rem", fontWeight: 800, color: "var(--text-heading)", textTransform: "uppercase", letterSpacing: "0.06em", margin: "0 0 12px" }}>
             Issuing Company Info
           </h3>
+          <div style={{ display: "flex", gap: 8, marginBottom: 12 }}>
+            {[
+              { key: "nora", label: "NORA AI (Nigeria)" },
+              { key: "dalsmanone", label: "Dalsmanone Portal LLC" },
+            ].map((opt) => {
+              const active = selectedCompanyKey === opt.key;
+              return (
+                <button
+                  key={opt.key}
+                  type="button"
+                  onClick={() => handleSelectCompany(opt.key)}
+                  style={{
+                    flex: 1,
+                    padding: "8px 12px",
+                    borderRadius: 8,
+                    fontSize: "0.76rem",
+                    fontWeight: 700,
+                    cursor: "pointer",
+                    border: `1px solid ${active ? "var(--accent)" : "var(--border)"}`,
+                    background: active ? "var(--bg-active)" : "var(--bg-card)",
+                    color: active ? "var(--accent)" : "var(--text-muted)",
+                    transition: "all 0.15s ease",
+                  }}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
           <div className="form-field" style={{ marginBottom: 10 }}>
             <label className="modal-label">Company Name</label>
             <input
