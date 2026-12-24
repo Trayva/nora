@@ -20,6 +20,7 @@ import {
   MdOutlineInventory2,
   MdOutlineChat,
   MdOutlineMonitorHeart,
+  MdUploadFile,
 } from "react-icons/md";
 
 import { LuPlus } from "react-icons/lu";
@@ -45,6 +46,7 @@ import AdminLocationsManagement from "./AdminLocationsManagement";
 import AdminVendorStateRequests from "./AdminVendorStateRequests";
 import AdminAISupportSessions from "./AdminAISupportSessions";
 import AdminActivityLogs from "./AdminActivityLogs";
+import AdminImportLogs from "./AdminImportLogs";
 
 import {
   DashboardSkeleton,
@@ -152,6 +154,7 @@ export default function AdminDashboard() {
   const [stateRequestsOpen, setStateRequestsOpen] = useState(false);
   const [aiSupportOpen, setAiSupportOpen] = useState(false);
   const [activityLogsOpen, setActivityLogsOpen] = useState(false);
+  const [importLogsOpen, setImportLogsOpen] = useState(false);
   const [selectedVendor, setSelectedVendor] = useState(null);
   const [selectedSupplier, setSelectedSupplier] = useState(null);
 
@@ -1289,6 +1292,17 @@ export default function AdminDashboard() {
         <AdminActivityLogs />
       </Drawer>
 
+      {/* Import & View Logs drawer */}
+      <Drawer
+        isOpen={importLogsOpen}
+        onClose={() => setImportLogsOpen(false)}
+        title="Import & View Logs"
+        description="Load exported .json or .csv activity logs locally for inspection"
+        width={820}
+      >
+        <AdminImportLogs />
+      </Drawer>
+
       {/* Vendor detail drawer */}
       {selectedVendor && (
         <AdminVendorDetail
@@ -1635,6 +1649,72 @@ export default function AdminDashboard() {
                 Monitor
               </span>
               <MdArrowForward size={16} style={{ color: "#8b5cf6" }} />
+            </div>
+          </div>
+
+          {/* Import Logs */}
+          <div
+            className="admin_stat_card"
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              gap: 16,
+              cursor: "pointer",
+              padding: "18px 20px",
+            }}
+            onClick={() => setImportLogsOpen(true)}
+          >
+            <div
+              className="admin_stat_icon"
+              style={{
+                color: "#3b82f6",
+                width: 44,
+                height: 44,
+                borderRadius: 12,
+                flexShrink: 0,
+                background: "rgba(59,130,246,0.1)",
+                border: "1px solid rgba(59,130,246,0.2)",
+              }}
+            >
+              <MdUploadFile size={22} />
+            </div>
+            <div style={{ flex: 1 }}>
+              <div
+                style={{
+                  fontSize: "0.9rem",
+                  fontWeight: 800,
+                  color: "var(--text-heading)",
+                  marginBottom: 3,
+                }}
+              >
+                Import &amp; View Logs
+              </div>
+              <div style={{ fontSize: "0.78rem", color: "var(--text-muted)" }}>
+                Upload exported .json or .csv activity log files and inspect them offline
+              </div>
+            </div>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 6,
+                flexShrink: 0,
+              }}
+            >
+              <span
+                style={{
+                  fontSize: "0.72rem",
+                  fontWeight: 700,
+                  padding: "3px 10px",
+                  borderRadius: 999,
+                  background: "rgba(59,130,246,0.08)",
+                  color: "#3b82f6",
+                  border: "1px solid rgba(59,130,246,0.2)",
+                }}
+              >
+                Import
+              </span>
+              <MdArrowForward size={16} style={{ color: "#3b82f6" }} />
             </div>
           </div>
         </div>

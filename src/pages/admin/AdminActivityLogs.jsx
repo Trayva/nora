@@ -17,11 +17,12 @@ import {
   MdExpandMore,
   MdExpandLess,
   MdLayers,
+  MdDownload,
 } from "react-icons/md";
 import api from "../../api/axios";
 import Drawer from "../../components/Drawer";
 
-const fmtDt = (d) =>
+export const fmtDt = (d) =>
   d
     ? new Date(d).toLocaleString("en-GB", {
         day: "2-digit",
@@ -41,7 +42,7 @@ const METHOD_STYLES = {
   DELETE: { bg: "rgba(239,68,68,0.12)", color: "#ef4444", border: "rgba(239,68,68,0.3)" },
 };
 
-function MethodBadge({ method }) {
+export function MethodBadge({ method }) {
   const s = METHOD_STYLES[method] || METHOD_STYLES.GET;
   return (
     <span
@@ -63,7 +64,7 @@ function MethodBadge({ method }) {
   );
 }
 
-function StatusBadge({ code }) {
+export function StatusBadge({ code }) {
   const n = Number(code);
   let style = { bg: "rgba(107,114,128,0.12)", color: "var(--text-muted)", border: "var(--border)" };
   if (n >= 200 && n < 300) {
@@ -94,7 +95,7 @@ function StatusBadge({ code }) {
   );
 }
 
-function JsonBlock({ title, data, onCopy }) {
+export function JsonBlock({ title, data, onCopy }) {
   const isEmpty =
     data === null ||
     data === undefined ||
@@ -188,7 +189,7 @@ function JsonBlock({ title, data, onCopy }) {
   );
 }
 
-function StatMini({ label, value, color, icon: Icon }) {
+export function StatMini({ label, value, color, icon: Icon }) {
   return (
     <div
       style={{
@@ -253,7 +254,7 @@ function getActorKey(log) {
   return "guest:unknown";
 }
 
-function groupSequentialLogs(logs) {
+export function groupSequentialLogs(logs) {
   if (!logs || logs.length === 0) return [];
   const groups = [];
 
@@ -285,7 +286,7 @@ function groupSequentialLogs(logs) {
   return groups;
 }
 
-function LogRow({ log, onClick, compact = false, stepIndex = null, deltaMs = null }) {
+export function LogRow({ log, onClick, compact = false, stepIndex = null, deltaMs = null }) {
   return (
     <div
       className="admin_drawer_row"
@@ -430,6 +431,9 @@ export default function AdminActivityLogs() {
   const [methodFilter, setMethodFilter] = useState("ALL");
   const [authFilter, setAuthFilter] = useState("ALL"); // ALL | true | false
   const [statusFilter, setStatusFilter] = useState(""); // "" | 2xx | 3xx | 4xx | 5xx
+  const [dateFrom, setDateFrom] = useState("");
+  const [dateTo, setDateTo] = useState("");
+  const [exporting, setExporting] = useState(null); // null | "csv" | "json"
   const [viewMode, setViewMode] = useState("grouped"); // "grouped" | "flat"
   const [expandedGroups, setExpandedGroups] = useState(() => new Set());
   const [page, setPage] = useState(1);
@@ -451,20 +455,40 @@ export default function AdminActivityLogs() {
     }
   };
 
+  const buildFilterParams = (
+    q = search,
+    method = methodFilter,
+    auth = authFilter,
+    statusGroup = statusFilter,
+    from = dateFrom,
+    to = dateTo
+  ) => {
+    const params = {};
+    if (q.trim()) params.search = q.trim();
+    if (method && method !== "ALL") params.method = method;
+    if (auth !== "ALL") params.isAuthenticated = auth;
+    if (statusGroup) params.statusGroup = statusGroup;
+    if (from) params.from = from;
+    if (to) params.to = to;
+    return params;
+  };
+
   const fetchLogs = async (
     q = search,
     p = page,
     method = methodFilter,
     auth = authFilter,
-    statusGroup = statusFilter
+    statusGroup = statusFilter,
+    from = dateFrom,
+    to = dateTo
   ) => {
     setLoading(true);
     try {
-      const params = { page: p, limit };
-      if (q.trim()) params.search = q.trim();
-      if (method && method !== "ALL") params.method = method;
-      if (auth !== "ALL") params.isAuthenticated = auth;
-      if (statusGroup) params.statusGroup = statusGroup;
+      const params = {
+        page: p,
+        limit,
+        ...buildFilterParams(q, method, auth, statusGroup, from, to),
+      };
       const r = await api.get("/activity-logs", { params });
       const d = r.data.data || {};
       setLogs(d.items || []);
@@ -487,27 +511,67 @@ export default function AdminActivityLogs() {
     setPage(1);
     clearTimeout(searchTimer.current);
     searchTimer.current = setTimeout(
-      () => fetchLogs(val, 1, methodFilter, authFilter, statusFilter),
+      () => fetchLogs(val, 1, methodFilter, authFilter, statusFilter, dateFrom, dateTo),
       350
     );
   };
 
-  const applyFilter = (nextMethod, nextAuth, nextStatus) => {
+  const applyFilter = (
+    nextMethod,
+    nextAuth,
+    nextStatus,
+    nextFrom = dateFrom,
+    nextTo = dateTo
+  ) => {
     setMethodFilter(nextMethod);
     setAuthFilter(nextAuth);
     setStatusFilter(nextStatus);
+    setDateFrom(nextFrom);
+    setDateTo(nextTo);
     setPage(1);
-    fetchLogs(search, 1, nextMethod, nextAuth, nextStatus);
+    fetchLogs(search, 1, nextMethod, nextAuth, nextStatus, nextFrom, nextTo);
   };
 
   const handlePage = (p) => {
     setPage(p);
-    fetchLogs(search, p, methodFilter, authFilter, statusFilter);
+    fetchLogs(search, p, methodFilter, authFilter, statusFilter, dateFrom, dateTo);
   };
 
   const handleRefresh = () => {
     fetchStats();
-    fetchLogs(search, page, methodFilter, authFilter, statusFilter);
+    fetchLogs(search, page, methodFilter, authFilter, statusFilter, dateFrom, dateTo);
+  };
+
+  const handleExport = async (format = "csv") => {
+    setExporting(format);
+    try {
+      const params = {
+        format,
+        ...buildFilterParams(),
+      };
+      const res = await api.get("/activity-logs/export", {
+        params,
+        responseType: "blob",
+      });
+      const blob = new Blob([res.data], {
+        type: format === "json" ? "application/json" : "text/csv;charset=utf-8",
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const fromLabel = dateFrom || "start";
+      const toLabel = dateTo || "now";
+      a.href = url;
+      a.download = `activity-logs_${fromLabel}_to_${toLabel}.${format}`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      toast.success(`Exported activity logs (${format.toUpperCase()})`);
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Failed to export activity logs");
+    } finally {
+      setExporting(null);
+    }
   };
 
   const handlePruneOld = async () => {
@@ -573,7 +637,37 @@ export default function AdminActivityLogs() {
           >
             {total.toLocaleString()} matching event{total === 1 ? "" : "s"} · Sensitive fields redacted
           </span>
-          <div style={{ display: "flex", gap: 6 }}>
+          <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+            <button
+              className="app_btn app_btn_cancel"
+              style={{
+                height: 30,
+                padding: "0 10px",
+                fontSize: "0.72rem",
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 4,
+              }}
+              onClick={() => handleExport("csv")}
+              disabled={!!exporting}
+            >
+              <MdDownload size={14} /> {exporting === "csv" ? "Exporting…" : "Export CSV"}
+            </button>
+            <button
+              className="app_btn app_btn_cancel"
+              style={{
+                height: 30,
+                padding: "0 10px",
+                fontSize: "0.72rem",
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 4,
+              }}
+              onClick={() => handleExport("json")}
+              disabled={!!exporting}
+            >
+              <MdDownload size={14} /> {exporting === "json" ? "Exporting…" : "Export JSON"}
+            </button>
             <button
               className="app_btn app_btn_cancel"
               style={{
@@ -787,6 +881,68 @@ export default function AdminActivityLogs() {
               <MdLayers size={12} />
               {viewMode === "grouped" ? "Grouped" : "Flat View"}
             </button>
+          </div>
+
+          {/* Date range filter */}
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
+            <label
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 6,
+                fontSize: "0.72rem",
+                color: "var(--text-muted)",
+                fontWeight: 600,
+              }}
+            >
+              From
+              <input
+                type="date"
+                className="modal-input"
+                style={{ width: "auto", height: 30, padding: "0 8px", marginBottom: 0, fontSize: "0.72rem" }}
+                value={dateFrom}
+                onChange={(e) =>
+                  applyFilter(methodFilter, authFilter, statusFilter, e.target.value, dateTo)
+                }
+              />
+            </label>
+            <label
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 6,
+                fontSize: "0.72rem",
+                color: "var(--text-muted)",
+                fontWeight: 600,
+              }}
+            >
+              To
+              <input
+                type="date"
+                className="modal-input"
+                style={{ width: "auto", height: 30, padding: "0 8px", marginBottom: 0, fontSize: "0.72rem" }}
+                value={dateTo}
+                onChange={(e) =>
+                  applyFilter(methodFilter, authFilter, statusFilter, dateFrom, e.target.value)
+                }
+              />
+            </label>
+            {(dateFrom || dateTo) && (
+              <button
+                onClick={() => applyFilter(methodFilter, authFilter, statusFilter, "", "")}
+                style={{
+                  background: "none",
+                  border: "none",
+                  color: "var(--accent)",
+                  fontSize: "0.72rem",
+                  fontWeight: 700,
+                  cursor: "pointer",
+                  padding: "0 4px",
+                }}
+              >
+                Clear dates
+              </button>
+            )}
           </div>
         </div>
 
