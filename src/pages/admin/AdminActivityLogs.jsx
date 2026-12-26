@@ -25,13 +25,13 @@ import Drawer from "../../components/Drawer";
 export const fmtDt = (d) =>
   d
     ? new Date(d).toLocaleString("en-GB", {
-        day: "2-digit",
-        month: "short",
-        year: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit",
-      })
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+    })
     : "—";
 
 const METHOD_STYLES = {
@@ -446,6 +446,14 @@ export default function AdminActivityLogs() {
   const [selectedLog, setSelectedLog] = useState(null);
   const [detailLoading, setDetailLoading] = useState(false);
 
+  // Prune / delete logs modal
+  const [showPruneModal, setShowPruneModal] = useState(false);
+  const [pruneMode, setPruneMode] = useState("days"); // "days" | "range"
+  const [pruneDays, setPruneDays] = useState("30");
+  const [pruneFrom, setPruneFrom] = useState("");
+  const [pruneTo, setPruneTo] = useState("");
+  const [pruning, setPruning] = useState(false);
+
   const fetchStats = async () => {
     try {
       const r = await api.get("/activity-logs/stats");
@@ -574,14 +582,39 @@ export default function AdminActivityLogs() {
     }
   };
 
-  const handlePruneOld = async () => {
-    if (!window.confirm("Delete activity logs older than 30 days?")) return;
+  const openPruneModal = () => {
+    setPruneMode(dateFrom || dateTo ? "range" : "days");
+    setPruneFrom(dateFrom);
+    setPruneTo(dateTo);
+    setShowPruneModal(true);
+  };
+
+  const handleConfirmPrune = async () => {
+    let params = {};
+    if (pruneMode === "days") {
+      const days = Number(pruneDays);
+      if (pruneDays === "" || Number.isNaN(days) || days < 0) {
+        return toast.error("Enter a valid number of days (0 or greater)");
+      }
+      params = { olderThanDays: days };
+    } else {
+      if (!pruneFrom && !pruneTo) {
+        return toast.error("Select at least a From or To date");
+      }
+      if (pruneFrom) params.from = pruneFrom;
+      if (pruneTo) params.to = pruneTo;
+    }
+
+    setPruning(true);
     try {
-      const r = await api.delete("/activity-logs", { params: { olderThanDays: 30 } });
-      toast.success(r.data?.message || "Old logs pruned");
+      const r = await api.delete("/activity-logs", { params });
+      toast.success(r.data?.message || "Logs deleted");
+      setShowPruneModal(false);
       handleRefresh();
     } catch (err) {
-      toast.error(err.response?.data?.message || "Failed to prune logs");
+      toast.error(err.response?.data?.message || "Failed to delete logs");
+    } finally {
+      setPruning(false);
     }
   };
 
@@ -694,9 +727,9 @@ export default function AdminActivityLogs() {
                 color: "#ef4444",
                 borderColor: "rgba(239,68,68,0.25)",
               }}
-              onClick={handlePruneOld}
+              onClick={openPruneModal}
             >
-              <MdDeleteSweep size={14} /> Prune 30d+
+              <MdDeleteSweep size={14} /> Delete Logs
             </button>
           </div>
         </div>
@@ -1200,6 +1233,166 @@ export default function AdminActivityLogs() {
           </div>
         )}
       </div>
+
+      {/* Prune / Delete Logs Modal */}
+      {showPruneModal && (
+        <div
+          onClick={() => !pruning && setShowPruneModal(false)}
+          style={{
+            position: "fixed",
+            inset: 0,
+            background: "rgba(0,0,0,0.5)",
+            zIndex: 1300,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: 20,
+          }}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              background: "var(--bg-card)",
+              border: "1px solid var(--border)",
+              borderRadius: 16,
+              padding: 22,
+              width: "100%",
+              maxWidth: 400,
+              display: "flex",
+              flexDirection: "column",
+              gap: 14,
+            }}
+          >
+            <div>
+              <div style={{ fontSize: "1rem", fontWeight: 800, color: "#ef4444", marginBottom: 4 }}>
+                Delete Activity Logs
+              </div>
+              <div style={{ fontSize: "0.78rem", color: "var(--text-muted)" }}>
+                Permanently delete logs older than a number of days or within a specific date range.
+              </div>
+            </div>
+
+            <div style={{ display: "flex", gap: 6 }}>
+              {[
+                { key: "days", label: "Older than N days" },
+                { key: "range", label: "Date range" },
+              ].map((opt) => {
+                const active = pruneMode === opt.key;
+                return (
+                  <button
+                    key={opt.key}
+                    type="button"
+                    onClick={() => setPruneMode(opt.key)}
+                    style={{
+                      flex: 1,
+                      padding: "7px 10px",
+                      borderRadius: 8,
+                      fontSize: "0.74rem",
+                      fontWeight: 700,
+                      cursor: "pointer",
+                      border: `1px solid ${active ? "var(--accent)" : "var(--border)"}`,
+                      background: active ? "var(--bg-active)" : "var(--bg-hover)",
+                      color: active ? "var(--accent)" : "var(--text-muted)",
+                    }}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            {pruneMode === "days" ? (
+              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                <label style={{ fontSize: "0.74rem", fontWeight: 700, color: "var(--text-heading)" }}>
+                  Delete logs older than (days)
+                </label>
+                <input
+                  type="number"
+                  min="0"
+                  className="modal-input"
+                  style={{ marginBottom: 0 }}
+                  value={pruneDays}
+                  onChange={(e) => setPruneDays(e.target.value)}
+                  placeholder="e.g. 30"
+                />
+                <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                  {[7, 14, 30, 60, 90].map((d) => (
+                    <button
+                      key={d}
+                      type="button"
+                      onClick={() => setPruneDays(String(d))}
+                      style={{
+                        padding: "3px 9px",
+                        borderRadius: 999,
+                        fontSize: "0.7rem",
+                        fontWeight: 700,
+                        cursor: "pointer",
+                        border: `1px solid ${pruneDays === String(d) ? "var(--accent)" : "var(--border)"}`,
+                        background: pruneDays === String(d) ? "var(--bg-active)" : "var(--bg-hover)",
+                        color: pruneDays === String(d) ? "var(--accent)" : "var(--text-muted)",
+                      }}
+                    >
+                      {d}d
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+                <label style={{ display: "flex", flexDirection: "column", gap: 4, fontSize: "0.74rem", fontWeight: 700, color: "var(--text-heading)" }}>
+                  From
+                  <input
+                    type="date"
+                    className="modal-input"
+                    style={{ marginBottom: 0 }}
+                    value={pruneFrom}
+                    onChange={(e) => setPruneFrom(e.target.value)}
+                  />
+                </label>
+                <label style={{ display: "flex", flexDirection: "column", gap: 4, fontSize: "0.74rem", fontWeight: 700, color: "var(--text-heading)" }}>
+                  To
+                  <input
+                    type="date"
+                    className="modal-input"
+                    style={{ marginBottom: 0 }}
+                    value={pruneTo}
+                    onChange={(e) => setPruneTo(e.target.value)}
+                  />
+                </label>
+              </div>
+            )}
+
+            <div style={{ display: "flex", gap: 8, marginTop: 4 }}>
+              <button
+                className="app_btn app_btn_cancel"
+                style={{ flex: 1, height: 38 }}
+                onClick={() => setShowPruneModal(false)}
+                disabled={pruning}
+              >
+                Cancel
+              </button>
+              <button
+                className="app_btn"
+                style={{
+                  flex: 1,
+                  height: 38,
+                  background: "#ef4444",
+                  color: "#fff",
+                  border: "none",
+                  borderRadius: 10,
+                  fontWeight: 700,
+                  cursor: pruning ? "not-allowed" : "pointer",
+                  opacity: pruning ? 0.7 : 1,
+                }}
+                onClick={handleConfirmPrune}
+                disabled={pruning}
+              >
+                {pruning ? "Deleting…" : "Confirm Delete"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Log Detail Inspector Drawer */}
       {selectedLog && (

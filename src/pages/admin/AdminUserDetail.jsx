@@ -14,6 +14,8 @@ import {
   MdExpandLess,
   MdUpload,
   MdDeleteOutline,
+  MdDownload,
+  MdEmail,
 } from "react-icons/md";
 import { LuPlus } from "react-icons/lu";
 import Drawer from "../../components/Drawer";
@@ -428,6 +430,7 @@ export default function AdminUserDetail({ user: initialUser, onClose }) {
   const [confirmMarkPaid, setConfirmMarkPaid] = useState(null); // invoice id
   const [confirmDeleteUser, setConfirmDeleteUser] = useState(false);
   const [deletingUser, setDeletingUser] = useState(false);
+  const [exportingData, setExportingData] = useState(null); // null | "html" | "json" | "email"
   const [walletAmount, setWalletAmount] = useState("");
   const [walletNote, setWalletNote] = useState("");
   const [doingWallet, setDoingWallet] = useState(false);
@@ -859,6 +862,44 @@ export default function AdminUserDetail({ user: initialUser, onClose }) {
       toast.error(err.response?.data?.message || "Failed to delete user account");
     } finally {
       setDeletingUser(false);
+    }
+  };
+
+  const handleDownloadUserData = async (format = "html") => {
+    setExportingData(format);
+    try {
+      const res = await api.get(`/account/${user.id}/data-export`, {
+        params: { format },
+        responseType: "blob",
+      });
+      const blob = new Blob([res.data], {
+        type: format === "json" ? "application/json;charset=utf-8" : "text/html;charset=utf-8",
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `nora-user-data_${user.id.slice(0, 8)}.${format}`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      toast.success(`Downloaded user data (${format.toUpperCase()})`);
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Failed to export user data");
+    } finally {
+      setExportingData(null);
+    }
+  };
+
+  const handleSendUserDataEmail = async () => {
+    setExportingData("email");
+    try {
+      const res = await api.post(`/account/${user.id}/data-export/send`);
+      toast.success(res.data?.message || `Download links emailed to ${user.email}`);
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Failed to send export email");
+    } finally {
+      setExportingData(null);
     }
   };
 
@@ -2552,10 +2593,99 @@ export default function AdminUserDetail({ user: initialUser, onClose }) {
           )}
         </Section>
 
-        {/* Danger Zone: Delete Account */}
+        {/* User Data Export (Download / Send Email) */}
         <div
           style={{
             marginTop: 24,
+            padding: 14,
+            borderRadius: 12,
+            background: "var(--bg-hover)",
+            border: "1px solid var(--border)",
+            display: "flex",
+            flexDirection: "column",
+            gap: 10,
+          }}
+        >
+          <div>
+            <div
+              style={{
+                fontSize: "0.82rem",
+                fontWeight: 800,
+                color: "var(--text-heading)",
+                marginBottom: 2,
+              }}
+            >
+              Export / Send User Data
+            </div>
+            <div style={{ fontSize: "0.72rem", color: "var(--text-muted)" }}>
+              Generate a navigable HTML or raw JSON archive of this user&apos;s data (excludes passwords, PINs, and tokens).
+            </div>
+          </div>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+            <button
+              className="app_btn app_btn_cancel"
+              style={{
+                flex: "1 1 130px",
+                height: 34,
+                padding: "0 10px",
+                fontSize: "0.74rem",
+                fontWeight: 700,
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: 5,
+              }}
+              onClick={() => handleDownloadUserData("html")}
+              disabled={!!exportingData}
+            >
+              <MdDownload size={15} />
+              {exportingData === "html" ? "Exporting…" : "Download HTML"}
+            </button>
+            <button
+              className="app_btn app_btn_cancel"
+              style={{
+                flex: "1 1 130px",
+                height: 34,
+                padding: "0 10px",
+                fontSize: "0.74rem",
+                fontWeight: 700,
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: 5,
+              }}
+              onClick={() => handleDownloadUserData("json")}
+              disabled={!!exportingData}
+            >
+              <MdDownload size={15} />
+              {exportingData === "json" ? "Exporting…" : "Download JSON"}
+            </button>
+            <button
+              className="app_btn app_btn_confirm"
+              style={{
+                flex: "1 1 160px",
+                height: 34,
+                padding: "0 12px",
+                fontSize: "0.74rem",
+                fontWeight: 700,
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: 5,
+              }}
+              onClick={handleSendUserDataEmail}
+              disabled={!!exportingData}
+            >
+              <MdEmail size={15} />
+              {exportingData === "email" ? "Sending…" : "Email User Link"}
+            </button>
+          </div>
+        </div>
+
+        {/* Danger Zone: Delete Account */}
+        <div
+          style={{
+            marginTop: 12,
             padding: 14,
             borderRadius: 12,
             background: "rgba(239,68,68,0.06)",
