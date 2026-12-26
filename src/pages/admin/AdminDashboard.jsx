@@ -21,6 +21,7 @@ import {
   MdOutlineChat,
   MdOutlineMonitorHeart,
   MdUploadFile,
+  MdOutlineEmail,
 } from "react-icons/md";
 
 import { LuPlus } from "react-icons/lu";
@@ -47,6 +48,7 @@ import AdminVendorStateRequests from "./AdminVendorStateRequests";
 import AdminAISupportSessions from "./AdminAISupportSessions";
 import AdminActivityLogs from "./AdminActivityLogs";
 import AdminImportLogs from "./AdminImportLogs";
+import AdminContactMessages from "./AdminContactMessages";
 
 import {
   DashboardSkeleton,
@@ -155,6 +157,7 @@ export default function AdminDashboard() {
   const [aiSupportOpen, setAiSupportOpen] = useState(false);
   const [activityLogsOpen, setActivityLogsOpen] = useState(false);
   const [importLogsOpen, setImportLogsOpen] = useState(false);
+  const [contactMessagesOpen, setContactMessagesOpen] = useState(false);
   const [selectedVendor, setSelectedVendor] = useState(null);
   const [selectedSupplier, setSelectedSupplier] = useState(null);
 
@@ -459,6 +462,10 @@ export default function AdminDashboard() {
       navigate("/app/admin/support");
       return;
     }
+    if (key === "contactMessages") {
+      setContactMessagesOpen(true);
+      return;
+    }
 
     setDrawerPage(1);
     setDrawerSearch("");
@@ -665,6 +672,12 @@ export default function AdminDashboard() {
       label: "Support Tickets",
       icon: MdSupportAgent,
       color: "#f43f5e",
+    },
+    {
+      key: "contactMessages",
+      label: "Contact Messages",
+      icon: MdOutlineEmail,
+      color: "#0ea5e9",
     },
   ];
 
@@ -1301,6 +1314,17 @@ export default function AdminDashboard() {
         width={820}
       >
         <AdminImportLogs />
+      </Drawer>
+
+      {/* Contact Messages drawer */}
+      <Drawer
+        isOpen={contactMessagesOpen}
+        onClose={() => setContactMessagesOpen(false)}
+        title="Contact Messages"
+        description="Website contact form submissions and email replies"
+        width={600}
+      >
+        <AdminContactMessages />
       </Drawer>
 
       {/* Vendor detail drawer */}
