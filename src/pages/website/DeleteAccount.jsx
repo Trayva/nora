@@ -129,7 +129,7 @@ export default function DeleteAccount() {
         Delete Your NORA Account
       </h1>
       <p style={{ color: "var(--text-muted)", fontSize: "0.95rem", marginBottom: 32 }}>
-        Last Updated: June 3, 2026 · Applies to NORA AI Web &amp; Mobile Apps (Customer, Operator, Vendor, Supplier, and Rider accounts)
+        Last Updated: December 26, 2026 · Operated by NORA AI Ltd (Nigeria) &amp; Dalsmanone Portal LLC (UAE &amp; International) · Compliant with NDPA 2023 &amp; UAE PDPL
       </p>
 
       <div
