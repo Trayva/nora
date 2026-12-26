@@ -185,6 +185,8 @@ import KioskDeviceSetup from "../pages/website/KioskDeviceSetup";
 import PrivacyPolicy from "../pages/website/PrivacyPolicy";
 import TermsOfService from "../pages/website/TermsOfService";
 import DeleteAccount from "../pages/website/DeleteAccount";
+import AcceptableUsePolicy from "../pages/website/AcceptableUsePolicy";
+import DataProcessingAddendum from "../pages/website/DataProcessingAddendum";
 import { getDefaultRoute } from "../utils/AuthHelpers";
 import AggregatorPage from "../pages/app/Aggregator/AggregatorPage";
 import NotificationBell from "../components/Notifications/NotificationBell";
@@ -248,6 +250,8 @@ export default function Routes() {
         { path: "/", element: <Landing /> },
         { path: "/legal/privacy-policy", element: <PrivacyPolicy /> },
         { path: "/legal/terms", element: <TermsOfService /> },
+        { path: "/legal/aup", element: <AcceptableUsePolicy /> },
+        { path: "/legal/dpa", element: <DataProcessingAddendum /> },
         { path: "/legal/delete-account", element: <DeleteAccount /> },
       ],
     },

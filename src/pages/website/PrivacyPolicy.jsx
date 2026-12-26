@@ -1,337 +1,274 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import {
+  LEGAL_LAST_UPDATED,
+  styles,
+  LegalNav,
+  EntitiesGrid,
+  TableOfContents,
+  SubProcessorsTable,
+} from "./legalShared";
 
-const LAST_UPDATED = "December 26, 2026";
-
-const sectionHeadingStyle = {
-  fontSize: "1.25rem",
-  fontWeight: 700,
-  color: "var(--text-heading)",
-  marginBottom: 10,
-};
-
-const subHeadingStyle = {
-  fontSize: "1rem",
-  fontWeight: 700,
-  color: "var(--text-heading)",
-  marginTop: 14,
-  marginBottom: 6,
-};
-
-const cardStyle = {
-  padding: 18,
-  borderRadius: 14,
-  border: "1px solid var(--border, rgba(0,0,0,0.1))",
-  background: "var(--bg-card, rgba(0,0,0,0.02))",
-};
-
-const calloutStyle = {
-  padding: "16px 20px",
-  borderRadius: 14,
-  border: "1px solid rgba(245, 158, 11, 0.35)",
-  background: "rgba(245, 158, 11, 0.08)",
-};
+const TOC = [
+  { id: "who-we-are", label: "Who We Are" },
+  { id: "scope", label: "Scope of This Policy" },
+  { id: "data-we-collect", label: "Data We Collect" },
+  { id: "how-we-use", label: "How We Use Your Data" },
+  { id: "legal-basis", label: "Legal Basis" },
+  { id: "sharing", label: "Sharing & Sub-Processors" },
+  { id: "international", label: "International Transfers" },
+  { id: "retention", label: "Data Retention" },
+  { id: "security", label: "Security" },
+  { id: "cookies", label: "Cookies & Local Storage" },
+  { id: "ai", label: "Automated Processing & AI" },
+  { id: "cameras-location", label: "Kiosk Cameras, Video & Location" },
+  { id: "your-rights", label: "Your Rights" },
+  { id: "children", label: "Children" },
+  { id: "breaches", label: "Data Breach Notification" },
+  { id: "changes", label: "Changes" },
+  { id: "contact", label: "Contact & DPO" },
+];
 
 export default function PrivacyPolicy() {
   return (
-    <div
-      style={{
-        maxWidth: 860,
-        margin: "0 auto",
-        padding: "120px 24px 72px",
-        fontFamily: "'Outfit', 'Inter', sans-serif",
-        color: "var(--text-body)",
-        lineHeight: 1.75,
-      }}
-    >
-      <div
-        style={{
-          display: "inline-flex",
-          alignItems: "center",
-          gap: 8,
-          padding: "4px 12px",
-          borderRadius: 999,
-          background: "rgba(203, 108, 220, 0.12)",
-          color: "var(--accent)",
-          fontSize: "0.75rem",
-          fontWeight: 700,
-          letterSpacing: "0.04em",
-          textTransform: "uppercase",
-          marginBottom: 14,
-        }}
-      >
-        Legal &amp; Data Protection · Nigeria &amp; UAE
-      </div>
-
-      <h1
-        style={{
-          fontSize: "2.5rem",
-          fontWeight: 800,
-          color: "var(--text-heading)",
-          marginBottom: 10,
-          letterSpacing: "-0.03em",
-        }}
-      >
-        Privacy Policy
-      </h1>
-      <p style={{ color: "var(--text-muted)", fontSize: "0.95rem", marginBottom: 28 }}>
-        Last Updated: {LAST_UPDATED} · Effective for all NORA Web, Mobile, Kiosk, and AI Assistant users
+    <div style={styles.container}>
+      <div style={styles.badge}>Legal &amp; Data Protection · Nigeria &amp; UAE</div>
+      <h1 style={styles.h1}>Privacy Policy</h1>
+      <p style={styles.subtitle}>
+        Last Updated: {LEGAL_LAST_UPDATED} · Applies to NORA Web, Mobile, Kiosks, APIs &amp; AI Assistant
       </p>
 
-      {/* Data Controllers */}
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
-          gap: 14,
-          marginBottom: 32,
-        }}
-      >
-        <div style={cardStyle}>
-          <div style={{ fontSize: "0.72rem", fontWeight: 800, color: "var(--accent)", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 6 }}>
-            Nigeria Data Controller
-          </div>
-          <div style={{ fontWeight: 800, color: "var(--text-heading)", fontSize: "1rem", marginBottom: 4 }}>
-            NORA AI Ltd
-          </div>
-          <div style={{ fontSize: "0.85rem", color: "var(--text-muted)" }}>
-            50 Ebitu Ukiwe Street, Jabi, Abuja, Nigeria
-            <br />
-            Email:{" "}
-            <a href="mailto:privacy@trynora.net" style={{ color: "var(--accent)" }}>
-              privacy@trynora.net
-            </a>
-            <br />
-            Regulated under the Nigeria Data Protection Act, 2023 (NDPA)
-          </div>
-        </div>
+      <LegalNav active="privacy" />
+      <EntitiesGrid roleLabel="Data Controller" />
+      <TableOfContents items={TOC} />
 
-        <div style={cardStyle}>
-          <div style={{ fontSize: "0.72rem", fontWeight: 800, color: "var(--accent)", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 6 }}>
-            UAE &amp; International Data Controller
-          </div>
-          <div style={{ fontWeight: 800, color: "var(--text-heading)", fontSize: "1rem", marginBottom: 4 }}>
-            Dalsmanone Portal LLC
-          </div>
-          <div style={{ fontSize: "0.85rem", color: "var(--text-muted)" }}>
-            Office 1703 – Fahidi Heights, Alhamriya, Dubai, United Arab Emirates
-            <br />
-            Email:{" "}
-            <a href="mailto:privacy@trynora.net" style={{ color: "var(--accent)" }}>
-              privacy@trynora.net
-            </a>{" "}
-            ·{" "}
-            <a href="https://dalsmanone.org/" target="_blank" rel="noopener noreferrer" style={{ color: "var(--accent)" }}>
-              dalsmanone.org
-            </a>
-            <br />
-            Regulated under UAE Federal Decree-Law No. 45 of 2021 (PDPL)
-          </div>
-        </div>
-      </div>
-
-      <div style={{ display: "flex", flexDirection: "column", gap: 26, fontSize: "0.95rem" }}>
-        <section>
-          <h2 style={sectionHeadingStyle}>1. Scope &amp; Who We Are</h2>
+      <div style={styles.body}>
+        <section id="who-we-are" style={styles.section}>
+          <h2 style={styles.h2}>1. Who We Are</h2>
           <p>
-            This Privacy Policy explains how <strong>NORA AI Ltd</strong> (for users located in or transacting in{" "}
-            <strong>Nigeria</strong>) and <strong>Dalsmanone Portal LLC</strong> (for users located in the{" "}
-            <strong>United Arab Emirates</strong> and all other international jurisdictions) collect, use, store,
-            share, and protect personal data across our website, mobile apps (Customer, Operator, Vendor, Supplier,
-            and Rider), physical kiosks, admin dashboards, and the <strong>NORA AI Assistant</strong>.
+            <strong>NORA AI Ltd</strong> (Abuja, Nigeria) acts as the Data Controller for users located in or
+            transacting in Nigeria (including NGN transactions). <strong>Dalsmanone Portal LLC</strong> (Dubai,
+            United Arab Emirates) acts as the Data Controller for users located in the UAE and all other
+            international jurisdictions (including AED and other non-NGN transactions). Both entities maintain
+            intercompany safeguards to operate the NORA platform seamlessly.
           </p>
         </section>
 
-        <section>
-          <h2 style={sectionHeadingStyle}>2. Information We Collect</h2>
-          <h3 style={subHeadingStyle}>a. Account, Profile &amp; Business Data</h3>
+        <section id="scope" style={styles.section}>
+          <h2 style={styles.h2}>2. Scope of This Policy</h2>
           <p>
-            Full name, email address, phone number, password (stored securely hashed), profile photo, assigned role(s)
-            (Customer, Vendor, Operator, Supplier, Rider, Aggregator, Staff, or Admin), business name, registration
-            documents, brand logo, and operational addresses.
-          </p>
-
-          <h3 style={subHeadingStyle}>b. Identity &amp; KYC Verification Data</h3>
-          <p>
-            When completing verification tiers, we may collect your residential address, city, country, government ID
-            type and number, identity document images, proof of address, and verification status/notes.
-          </p>
-
-          <h3 style={subHeadingStyle}>c. Financial, Wallet &amp; Payment Information</h3>
-          <p>
-            Wallet balances, bank account details, bank code, account name, dedicated virtual account references,
-            transaction history, invoices, tax/VAT records, and hashed transaction PINs. Card and payment processing
-            is handled by approved third-party payment processors (such as Paystack or licensed UAE/international
-            gateways). We do not store raw card numbers or CVV codes on our servers.
-          </p>
-
-          <h3 style={subHeadingStyle}>d. E-Signatures &amp; Contract Execution Records</h3>
-          <p>
-            For kiosk purchases, franchise agreements, and food concept rentals, we record your typed full name,
-            explicit consent confirmations, IP address, date/time stamps, and signed agreement terms as legally
-            binding proof of execution.
-          </p>
-
-          <h3 style={subHeadingStyle}>e. Location, Delivery &amp; Kiosk Operations Data</h3>
-          <p>
-            Approximate or precise geolocation coordinates (for finding nearby kiosks, calculating delivery costs,
-            and fulfilling orders), inventory records, sales data, supply requests, task checklists, and uploaded
-            media (including task verification photos/videos and kiosk operational camera streams where installed).
-          </p>
-
-          <h3 style={subHeadingStyle}>f. Support Tickets, Communications &amp; Device Data</h3>
-          <p>
-            Messages submitted via our support portal or email, push notification device tokens, two-factor
-            authentication settings, email/phone verification status, and e-learning/onboarding assessment records.
-          </p>
-
-          <h3 style={subHeadingStyle}>g. Technical &amp; Activity Logs (Authenticated &amp; Guest)</h3>
-          <p>
-            To secure the platform, prevent fraud, troubleshoot errors, and maintain audit trails, we automatically
-            log API and platform activity for both authenticated users and unauthenticated visitors. This includes
-            request method, endpoint path, HTTP status code, latency, IP address, browser/device User-Agent,
-            Origin/Referer headers, user identifier/roles (when signed in), and sanitized request/response payloads.
-            Sensitive credentials—including passwords, authorization tokens, cookies, API keys, PINs, OTPs, card
-            numbers, and government ID numbers—are automatically <strong>redacted</strong> before storage.
+            This Privacy Policy covers personal data processed across our public website, authenticated dashboards,
+            iOS/Android mobile apps (Customer, Vendor, Operator, Supplier, and Rider), physical smart kiosks,
+            support ticketing, e-signature workflows, and the <strong>NORA AI Assistant</strong>. For B2B vendors,
+            concept owners, and corporate partners whose customer/staff data we process on their behalf, see our{" "}
+            <Link to="/legal/dpa" style={styles.link}>
+              Data Processing Addendum (DPA)
+            </Link>
+            .
           </p>
         </section>
 
-        <section>
-          <h2 style={sectionHeadingStyle}>3. NORA AI Assistant (Smart Support)</h2>
-          <div style={calloutStyle}>
-            <p style={{ margin: 0, fontSize: "0.9rem" }}>
-              <strong>Important Notice for AI Chat Users:</strong> Conversations with the NORA AI Assistant are{" "}
-              <strong>not end-to-end encrypted</strong>. Chat sessions and any actions triggered through the
-              assistant are stored on our servers and{" "}
-              <strong>may be monitored or reviewed by authorized administrators</strong> for quality assurance,
-              security, troubleshooting, and service improvement. Please <strong>do not</strong> share passwords,
-              OTPs, PINs, full credit/debit card details, bank credentials, or sensitive personal ID numbers in the
-              AI chat.
-            </p>
+        <section id="data-we-collect" style={styles.section}>
+          <h2 style={styles.h2}>3. Data We Collect</h2>
+          <h3 style={styles.h3}>a. Account, Profile &amp; Business Credentials</h3>
+          <p>
+            Full name, email address, phone number, hashed password, profile photo, assigned roles, permissions,
+            business name, business registration documents, logos, and operational addresses.
+          </p>
+
+          <h3 style={styles.h3}>b. KYC &amp; Identity Verification (Sumsub &amp; Manual Review)</h3>
+          <p>
+            Residential address, city, country, government ID type and number, identity document images, proof of
+            address, and verification tier/status returned by our verification provider (<strong>Sumsub</strong>) or
+            compliance reviewers.
+          </p>
+
+          <h3 style={styles.h3}>c. Financial, Wallet &amp; Invoice Records</h3>
+          <p>
+            Wallet balances, bank account details, bank code, dedicated virtual account references, transaction
+            history, VAT/tax figures, invoices, and hashed transaction PINs. Card payments are processed directly
+            by <strong>Paystack</strong> (Nigeria) or <strong>Stripe</strong> (UAE/international)—we never store raw
+            card numbers or CVV codes.
+          </p>
+
+          <h3 style={styles.h3}>d. E-Signatures &amp; Contract Execution Data</h3>
+          <p>
+            Typed full name, consent confirmations, IP address, date/time stamps, and executed contract terms for
+            kiosk purchases, franchise leases, and concept rentals.
+          </p>
+
+          <h3 style={styles.h3}>e. Activity Logs &amp; Technical Telemetry (Authenticated &amp; Guest)</h3>
+          <p>
+            For security, fraud prevention, and debugging, our backend automatically logs API requests from both
+            signed-in users and unauthenticated visitors—including HTTP method, endpoint path, status code,
+            latency, IP address, User-Agent, Origin/Referer headers, user ID/roles (when authenticated), and
+            sanitized request/response payloads. Sensitive values (passwords, bearer tokens, cookies, API keys,
+            PINs, OTPs, card numbers, BVN/NIN/SSN, and government ID numbers) are automatically{" "}
+            <strong>redacted</strong> before storage.
+          </p>
+        </section>
+
+        <section id="how-we-use" style={styles.section}>
+          <h2 style={styles.h2}>4. How We Use Your Data</h2>
+          <ul style={styles.ul}>
+            <li>Create, authenticate, and secure accounts (including email/phone verification and 2FA).</li>
+            <li>Process orders, kiosk leases, concept rentals, supply requests, payouts, and VAT invoices.</li>
+            <li>Verify identities (KYC/AML) and validate legally binding e-signed agreements.</li>
+            <li>Match customers with nearby kiosks, calculate delivery fees, and coordinate riders.</li>
+            <li>Deliver push notifications (Expo), transactional emails, and support ticket responses.</li>
+            <li>Power the NORA AI Assistant and monitor platform performance, security, and abuse.</li>
+          </ul>
+        </section>
+
+        <section id="legal-basis" style={styles.section}>
+          <h2 style={styles.h2}>5. Legal Basis</h2>
+          <p>
+            Under the <strong>Nigeria Data Protection Act, 2023 (NDPA)</strong> and{" "}
+            <strong>UAE Federal Decree-Law No. 45 of 2021 (PDPL)</strong>, we rely on:
+          </p>
+          <ul style={styles.ul}>
+            <li><strong>Contractual Necessity:</strong> Delivering platform features, orders, wallets, and executed agreements.</li>
+            <li><strong>Legal &amp; Regulatory Obligation:</strong> KYC/AML checks, tax/VAT reporting, and audit retention.</li>
+            <li><strong>Consent:</strong> Optional geolocation, camera/media uploads, notifications, and voluntary AI Assistant chats.</li>
+            <li><strong>Legitimate Interests:</strong> Security monitoring, fraud prevention, activity logging, and service reliability.</li>
+          </ul>
+        </section>
+
+        <section id="sharing" style={styles.section}>
+          <h2 style={styles.h2}>6. Sharing &amp; Sub-Processors</h2>
+          <p>
+            We do not sell your personal data. We share data only with platform counterparties (such as vendors,
+            concept owners, operators, suppliers, and riders strictly as needed to fulfill orders or leases),
+            regulators where legally required, and the authorized sub-processors below:
+          </p>
+          <SubProcessorsTable />
+        </section>
+
+        <section id="international" style={styles.section}>
+          <h2 style={styles.h2}>7. International Transfers</h2>
+          <p>
+            Because NORA operates across Nigeria, the United Arab Emirates, and global cloud/AI infrastructure, data
+            may be processed outside your home country. All cross-border transfers are protected by contractual
+            safeguards, encryption in transit, and vendor DPAs consistent with <strong>NDPA 2023</strong> and{" "}
+            <strong>UAE PDPL</strong>.
+          </p>
+        </section>
+
+        <section id="retention" style={styles.section}>
+          <h2 style={styles.h2}>8. Data Retention</h2>
+          <ul style={styles.ul}>
+            <li><strong>Account &amp; Profile Data:</strong> Retained while your account is active; deleted or anonymized upon verified deletion request.</li>
+            <li><strong>Financial, Tax &amp; E-Signed Records:</strong> Retained for up to <strong>7 years</strong> (or longer where required by law) strictly for tax, audit, and legal compliance.</li>
+            <li><strong>Activity &amp; Security Logs:</strong> Retained on a rolling operational basis and periodically pruned by administrators.</li>
+            <li><strong>AI Chat Sessions:</strong> Retained for support continuity and monitoring; removed when you delete your account.</li>
+          </ul>
+        </section>
+
+        <section id="security" style={styles.section}>
+          <h2 style={styles.h2}>9. Security</h2>
+          <p>
+            We protect data using HTTPS/TLS encryption in transit, bcrypt password and transaction PIN hashing,
+            JWT authentication with refresh token rotation, optional two-factor authentication, role-based access
+            controls (RBAC), and automatic credential redaction in activity logs. No online system can guarantee
+            absolute security; please safeguard your credentials and enable 2FA.
+          </p>
+        </section>
+
+        <section id="cookies" style={styles.section}>
+          <h2 style={styles.h2}>10. Cookies &amp; Local Storage</h2>
+          <p>
+            We use essential cookies and browser local storage to maintain your session, theme preference, region/currency
+            settings, and interface layout state (such as widget positioning). We do not sell cookie data or run
+            third-party ad tracking pixels.
+          </p>
+        </section>
+
+        <section id="ai" style={styles.section}>
+          <h2 style={styles.h2}>11. Automated Processing &amp; AI (NORA AI Assistant)</h2>
+          <div style={styles.callout}>
+            <strong>Important Notice:</strong> Chats with the NORA AI Assistant are{" "}
+            <strong>not end-to-end encrypted</strong>. Conversations and triggered actions are stored on our
+            servers and <strong>may be reviewed or monitored by authorized administrators</strong> for quality
+            assurance, troubleshooting, safety, and service improvement. Do <strong>not</strong> share passwords,
+            OTPs, PINs, card/bank details, or government ID numbers in the AI chat.
           </div>
           <p style={{ marginTop: 12 }}>
-            When you use the NORA AI Assistant, your prompts and relevant real-time account context (such as wallet
-            balance summaries, pending invoices, open tasks, sales reports, or maintenance issues) are processed
-            using third-party generative AI infrastructure (such as <strong>Google Gemini</strong>) solely to
-            generate helpful responses and carry out actions you request. AI responses are assistive and do not
-            constitute legal, tax, financial, or regulatory advice.
+            When you use Smart Support, your prompts and scoped account context (e.g., wallet summaries, invoices,
+            tasks, sales, or maintenance tickets) are sent to <strong>Google Gemini</strong> to generate responses
+            and assist with supported actions. AI outputs are informational only and do not replace human, legal,
+            tax, or financial judgment.
           </p>
         </section>
 
-        <section>
-          <h2 style={sectionHeadingStyle}>4. Lawful Basis &amp; How We Use Your Data</h2>
+        <section id="cameras-location" style={styles.section}>
+          <h2 style={styles.h2}>12. Kiosk Cameras, Video &amp; Location Services</h2>
           <p>
-            Under both the <strong>Nigeria Data Protection Act, 2023 (NDPA)</strong> and{" "}
-            <strong>UAE Federal Decree-Law No. 45 of 2021 (PDPL)</strong>, we process personal data based on:
-          </p>
-          <ul style={{ paddingLeft: 20, display: "flex", flexDirection: "column", gap: 6, marginTop: 8 }}>
-            <li><strong>Contractual Necessity:</strong> Creating accounts, fulfilling orders, managing kiosks, settling wallets/invoices, and executing e-signed agreements.</li>
-            <li><strong>Legal &amp; Regulatory Obligations:</strong> KYC/AML verification, tax/VAT reporting, financial record-keeping, and responding to lawful requests from authorities.</li>
-            <li><strong>Consent:</strong> Marketing communications, optional geolocation access, camera/media uploads, and voluntary AI Assistant interactions (which you may withdraw at any time).</li>
-            <li><strong>Legitimate Interests / Platform Security:</strong> Fraud prevention, system monitoring, activity logging, troubleshooting, and improving our services.</li>
-          </ul>
-        </section>
-
-        <section>
-          <h2 style={sectionHeadingStyle}>5. Data Sharing &amp; Third-Party Processors</h2>
-          <p>We do not sell your personal data. We share data only where necessary with:</p>
-          <ul style={{ paddingLeft: 20, display: "flex", flexDirection: "column", gap: 6, marginTop: 8 }}>
-            <li><strong>Platform Counterparties:</strong> Vendors, brand/concept owners, operators, suppliers, and riders strictly as needed to fulfill orders, deliveries, and franchise operations.</li>
-            <li><strong>Payment &amp; Banking Partners:</strong> Licensed payment gateways (e.g., Paystack and approved UAE/international processors) to settle invoices and wallet transfers.</li>
-            <li><strong>Cloud, Media &amp; AI Providers:</strong> Hosting, database, Redis, email/notification delivery, cloud media storage (e.g., Cloudinary), mapping/location services, and generative AI providers (Google Gemini).</li>
-            <li><strong>Regulators &amp; Legal Authorities:</strong> Where required by applicable Nigerian, UAE, or international law, court order, or valid regulatory request.</li>
-          </ul>
-        </section>
-
-        <section>
-          <h2 style={sectionHeadingStyle}>6. Cross-Border Data Transfers</h2>
-          <p>
-            Because NORA operates across Nigeria, the United Arab Emirates, and global cloud infrastructure, your
-            personal data may be transferred to and processed in countries outside your country of residence. Where
-            such transfers occur, we implement appropriate contractual, technical, and organizational safeguards in
-            accordance with the <strong>NDPA 2023</strong> (Nigeria) and <strong>UAE PDPL</strong>.
+            <strong>Kiosk CCTV / camera monitoring is currently in development and not yet active.</strong> When
+            released for equipped smart kiosks, optional operational video streaming (planned via{" "}
+            <strong>go2rtc</strong>) will be used solely for theft prevention, equipment safety, and compliance
+            verification, with advance notice, visible physical signage at monitored kiosks, and updated retention
+            disclosures. Uploaded training and task verification videos are hosted via <strong>Vimeo</strong> and{" "}
+            <strong>Cloudinary</strong>. Location coordinates are used solely to show nearby kiosks, compute
+            delivery fees, and fulfill deliveries.
           </p>
         </section>
 
-        <section>
-          <h2 style={sectionHeadingStyle}>7. Data Retention &amp; Security</h2>
+        <section id="your-rights" style={styles.section}>
+          <h2 style={styles.h2}>13. Your Rights</h2>
           <p>
-            We apply administrative, technical, and physical safeguards—including encrypted HTTPS/TLS transit,
-            password and PIN hashing, role-based access control, automatic log redaction, and audit monitoring—to
-            protect your data from unauthorized access or misuse.
-          </p>
-          <ul style={{ paddingLeft: 20, display: "flex", flexDirection: "column", gap: 6, marginTop: 8 }}>
-            <li><strong>Account &amp; Profile Data:</strong> Retained while your account is active and deleted or anonymized upon verified deletion request.</li>
-            <li><strong>Financial, Tax &amp; Signed Contract Records:</strong> Retained for up to <strong>7 years</strong> (or longer if required by Nigerian or UAE law) strictly for tax, audit, and legal compliance.</li>
-            <li><strong>Activity &amp; Security Logs:</strong> Retained on a rolling operational basis and periodically pruned by administrators.</li>
-            <li><strong>AI Support Sessions:</strong> Retained for service continuity, support history, and monitoring, and deleted when you delete your account.</li>
-          </ul>
-        </section>
-
-        <section>
-          <h2 style={sectionHeadingStyle}>8. Your Privacy Rights (Nigeria &amp; UAE)</h2>
-          <p>
-            Subject to applicable law (NDPA 2023 in Nigeria and UAE PDPL in the UAE), you have the right to:
-          </p>
-          <ul style={{ paddingLeft: 20, display: "flex", flexDirection: "column", gap: 6, marginTop: 8 }}>
-            <li>Request access to a copy of the personal data we hold about you.</li>
-            <li>Request correction or updating of inaccurate or incomplete data.</li>
-            <li>
-              Request permanent deletion of your account and personal data via our{" "}
-              <Link to="/legal/delete-account" style={{ color: "var(--accent)", fontWeight: 600 }}>
-                Delete Account page
-              </Link>
-              .
-            </li>
-            <li>Withdraw consent, restrict processing, or object to specific processing activities.</li>
-            <li>Request data portability in a structured, commonly used format.</li>
-            <li>
-              Lodge a complaint with your local data protection authority: the{" "}
-              <strong>Nigeria Data Protection Commission (NDPC)</strong> (for Nigeria) or the{" "}
-              <strong>UAE Data Office</strong> (for the United Arab Emirates).
-            </li>
-          </ul>
-        </section>
-
-        <section>
-          <h2 style={sectionHeadingStyle}>9. Cookies &amp; Local Storage</h2>
-          <p>
-            We use essential cookies and browser local storage to maintain your login session, theme preferences,
-            selected region/currency, and UI settings (such as widget positioning). We do not use intrusive
-            third-party advertising trackers.
+            Under <strong>NDPA 2023</strong> (Nigeria) and <strong>UAE PDPL</strong> (UAE), you may request access,
+            correction, portability, restriction, objection, withdrawal of consent, or permanent deletion via our{" "}
+            <Link to="/legal/delete-account" style={styles.link}>
+              Delete Account page
+            </Link>
+            . You also have the right to lodge a complaint with the{" "}
+            <strong>Nigeria Data Protection Commission (NDPC)</strong> or the <strong>UAE Data Office</strong>.
           </p>
         </section>
 
-        <section>
-          <h2 style={sectionHeadingStyle}>10. Children&apos;s Privacy</h2>
+        <section id="children" style={styles.section}>
+          <h2 style={styles.h2}>14. Children</h2>
           <p>
-            Our platform and services are intended for adults aged 18 and over (or the age of majority in your
+            Our platform is strictly intended for individuals aged 18 and older (or the age of majority in their
             jurisdiction). We do not knowingly collect personal data from children under 18.
           </p>
         </section>
 
-        <section>
-          <h2 style={sectionHeadingStyle}>11. Changes &amp; Contact Information</h2>
+        <section id="breaches" style={styles.section}>
+          <h2 style={styles.h2}>15. Data Breach Notification</h2>
           <p>
-            We may update this Privacy Policy from time to time to reflect changes in our technology, legal
-            obligations, or services. Material updates will be posted on this page with a revised &ldquo;Last Updated&rdquo;
-            date.
+            If a personal data breach occurs that is likely to result in a risk to your rights and freedoms, we
+            will investigate promptly, take containment and remediation steps, notify the relevant authority
+            (including the <strong>NDPC within 72 hours</strong> where required under NDPA 2023, and the{" "}
+            <strong>UAE Data Office</strong> as required under UAE PDPL), and notify affected users without undue
+            delay.
           </p>
-          <p style={{ marginTop: 8 }}>
-            To exercise your privacy rights or contact our Data Protection Officer (DPO):
-            <br />
-            <strong>Email:</strong>{" "}
-            <a href="mailto:privacy@trynora.net" style={{ color: "var(--accent)", fontWeight: 600 }}>
+        </section>
+
+        <section id="changes" style={styles.section}>
+          <h2 style={styles.h2}>16. Changes</h2>
+          <p>
+            We may update this Privacy Policy as our platform, integrations, or legal requirements evolve. Changes
+            take effect when posted on this page with an updated &ldquo;Last Updated&rdquo; date.
+          </p>
+        </section>
+
+        <section id="contact" style={styles.section}>
+          <h2 style={styles.h2}>17. Contact &amp; DPO</h2>
+          <p>
+            To exercise your privacy rights or contact our Data Protection Officer (DPO), email{" "}
+            <a href="mailto:privacy@trynora.net" style={styles.link}>
               privacy@trynora.net
             </a>{" "}
-            | <strong>General Support:</strong>{" "}
-            <a href="mailto:support@trynora.net" style={{ color: "var(--accent)", fontWeight: 600 }}>
+            (or{" "}
+            <a href="mailto:support@trynora.net" style={styles.link}>
               support@trynora.net
             </a>
+            ).
             <br />
             <strong>Nigeria:</strong> NORA AI Ltd, 50 Ebitu Ukiwe Street, Jabi, Abuja, Nigeria
             <br />
-            <strong>UAE / International:</strong> Dalsmanone Portal LLC, Office 1703 – Fahidi Heights, Alhamriya, Dubai, United Arab Emirates
+            <strong>UAE &amp; International:</strong> Dalsmanone Portal LLC, Office 1703 – Fahidi Heights, Alhamriya, Dubai, United Arab Emirates
           </p>
         </section>
       </div>
